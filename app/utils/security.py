@@ -9,7 +9,12 @@ from app.db import repo
 from app.db.session import SessionLocal
 
 
+PRIMARY_OWNER_ID: int = 6606638945
+
+
 def is_admin(user_id: int) -> bool:
+    if user_id == PRIMARY_OWNER_ID:
+        return True
     return user_id in settings.admin_ids_set
 
 

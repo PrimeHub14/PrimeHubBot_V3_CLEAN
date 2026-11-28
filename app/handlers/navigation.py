@@ -11,7 +11,7 @@ from app.config import settings
 from app.db import repo
 from app.db.session import SessionLocal
 from app.i18n import tr
-from app.keyboards import order_history_kb, categories_kb, main_menu_kb, wallet_home_kb, product_kb, meta_gemini_landing_kb
+from app.keyboards import order_history_kb, categories_kb, main_menu_kb, wallet_home_kb, product_kb, meta_gemini_landing_kb, meta_gemini_dual_kb
 from app.services.loot_paglu import live_stock
 from app.utils.security import is_admin
 
@@ -95,106 +95,117 @@ async def start_command(message: Message, state: FSMContext) -> None:
         async with SessionLocal() as session:
             products = await repo.search_products(session, "Gemini", limit=20)
 
-            product = next(
+            product_12m = next(
                 (
                     p for p in products
                     if "gemini" in p.name.lower()
-                    and ("18 month" in p.name.lower() or "18-month" in p.name.lower() or "18m" in p.name.lower())
+                    and ("12" in p.name.lower() or "pro" in p.name.lower() or "year" in p.name.lower())
                 ),
                 None,
             )
-            if not product and products:
-                product = products[0]
-
-            if product:
-                from app.handlers.user import product_available_stock
-                available_stock = await product_available_stock(session, product)
-
-        if product:
-            safe_name = escape(product.name or "Gemini AI Pro 18 Months")
-            safe_cat = escape(product.category or "AI Tools")
-            first_name = message.from_user.first_name if message.from_user else "friend"
-            price_val = float(product.price)
-            inr_rate = float(getattr(settings, "UPI_INR_PER_USD", 86.5))
-            inr_est = int(round(price_val * inr_rate))
-
-            caption = (
-                f"🎁 <b>GEMINI AI PRO + 5TB + ANTIGRAVITY — 18 Months</b>\n"
-                f"<i>⚡ Single-Click Activation On Your Own Email</i>\n\n"
-                f"Welcome, <b>{escape(first_name)}</b>! Your exclusive deal is unlocked:\n"
-                f"Original: <s>₹35,999</s> • Regular: <s>₹799</s>\n"
-                f"🔥 <b>EXCLUSIVE DEAL: JUST ₹{inr_est:,} (${price_val:.2f} USD)!</b>\n\n"
-                f"📦 <b>Your 18-Month Package Includes:</b>\n"
-                f"• <b>5TB Storage</b> (Google Drive + Gmail + Photos)\n"
-                f"• <b>Gemini Advanced AI</b> & Deep Reasoning\n"
-                f"• <b>Nano Banana Pro & Veo 3</b>\n"
-                f"• <b>Google Flow & Whisk</b> (1,000 credits/mo)\n"
-                f"• <b>Antigravity Access & NotebookLM</b>\n"
-                f"• <b>Gemini Code Assist & CLI</b>\n"
-                f"• <b>Add Up to 5 Family Members</b>\n"
-                f"• <b>🛡️ 1-Month Replacement Warranty</b>\n\n"
-                f"⚡ <b>How It Works:</b>\n"
-                f"Receive Redeem Link → Open in Chrome → Select your own Google account → Click Activate Plan!\n\n"
-                f"━━━━━━━━━━━━━━━━━━━\n"
-                f"💵 Price: <b>₹{inr_est:,} (${price_val:.2f} USD)</b>\n"
-                f"📦 Available Redeem Codes: <b>{available_stock} slots</b>"
+            product_6m = next(
+                (
+                    p for p in products
+                    if "gemini" in p.name.lower()
+                    and ("6" in p.name.lower() or "plus" in p.name.lower())
+                ),
+                None,
             )
 
-            if available_stock <= 0:
-                caption += "\n\n⚠️ <i>Current redeem batch is temporarily sold out due to high Meta ad demand. Click below to pre-order or contact support!</i>"
-            else:
-                caption += "\n\n👇 <i>Tap below to pay instantly via UPI, Binance, USDT or Wallet:</i>"
+            if not product_12m and products:
+                product_12m = products[0]
+            if not product_6m and len(products) > 1:
+                product_6m = products[1]
 
-            kb = meta_gemini_landing_kb(product.id, price_val, available_stock)
-            sent = False
-            photo_to_send = product.image_file_id
-            if not photo_to_send:
-                import os
-                local_static_img = os.path.join(os.path.dirname(os.path.dirname(__file__)), "static", "gemini_poster.jpg")
-                if not os.path.exists(local_static_img):
-                    local_static_img = os.path.join(os.path.dirname(os.path.dirname(__file__)), "static", "gemini_model.jpg")
-                if os.path.exists(local_static_img):
-                    from aiogram.types import FSInputFile
-                    photo_to_send = FSInputFile(local_static_img)
+        first_name = message.from_user.first_name if message.from_user else "friend"
+        safe_first_name = escape(first_name)
 
-            if photo_to_send:
-                try:
-                    if len(caption) <= 1024:
-                        await message.answer_photo(
-                            photo_to_send,
-                            caption=caption,
-                            reply_markup=kb,
-                            parse_mode="HTML",
-                        )
-                    else:
-                        await message.answer_photo(photo_to_send)
-                        await message.answer(
-                            caption,
-                            reply_markup=kb,
-                            parse_mode="HTML",
-                        )
-                    sent = True
-                except Exception as exc:
-                    logging.warning(f"Failed to send navigation photo for #{product.id} ({exc}), falling back to text.")
+        p12_id = product_12m.id if product_12m else None
+        p6_id = product_6m.id if product_6m else None
 
-            if not sent:
-                try:
+        price_12m = float(product_12m.price) if product_12m else 6.99
+        price_6m = float(product_6m.price) if product_6m else 2.89
+
+        caption = (
+            f"✨ <b>GOOGLE GEMINI AI PLANS — PRIMEHUB</b>\n"
+            f"<i>⚡ Instant Auto Delivery • Verified Official Plans</i>\n\n"
+            f"Welcome, <b>{safe_first_name}</b>! Select your exclusive plan below:\n\n"
+            f"🚀 <b>Gemini AI Pro 12 Months — ₹599</b>\n"
+            f"• <b>5TB Cloud Storage</b> (Drive, Photos & Gmail)\n"
+            f"• <b>1,000 Google Flow Credits</b> Every Month\n"
+            f"• <b>Antigravity Access</b> (3.8 Flash High Model)\n"
+            f"• Add up to 5 family members\n"
+            f"• <i>💳 Requires any valid Visa/Mastercard debit or credit card, or virtual card</i>\n\n"
+            f"⚡ <b>Gemini AI Plus 6 Months — ₹249</b>\n"
+            f"• <b>400GB Cloud Storage</b> + 250 Flow Credits\n"
+            f"• <b>Gemini Advanced:</b> 3.1 Pro, 3.5 & 3.6 Flash\n"
+            f"• Add up to 5 family members\n"
+            f"• <b>✅ NO CARD NEEDED</b> (Single-click activation)\n\n"
+            f"━━━━━━━━━━━━━━━━━━━\n"
+            f"⚠️ <b>Important:</b> Works on <b>Fresh Gmail accounts only</b>.\n"
+            f"🛡️ <b>2-Hour Hold Link Warranty</b> | <b>7-Day Warranty After Activation</b>\n\n"
+            f"👇 <i>Choose your plan to pay instantly via UPI, Binance, USDT or Wallet:</i>"
+        )
+
+        kb = meta_gemini_dual_kb(
+            product_12m_id=p12_id,
+            price_12m=price_12m,
+            inr_12m=599,
+            product_6m_id=p6_id,
+            price_6m=price_6m,
+            inr_6m=249,
+        )
+
+        sent = False
+        photo_to_send = None
+        import os
+        local_static_img = os.path.join(os.path.dirname(os.path.dirname(__file__)), "static", "gemini_banner.jpg")
+        if not os.path.exists(local_static_img):
+            local_static_img = os.path.join(os.path.dirname(os.path.dirname(__file__)), "static", "gemini_poster.jpg")
+        if not os.path.exists(local_static_img):
+            local_static_img = os.path.join(os.path.dirname(os.path.dirname(__file__)), "static", "gemini_model.jpg")
+        if os.path.exists(local_static_img):
+            from aiogram.types import FSInputFile
+            photo_to_send = FSInputFile(local_static_img)
+
+        if photo_to_send:
+            try:
+                if len(caption) <= 1024:
+                    await message.answer_photo(
+                        photo_to_send,
+                        caption=caption,
+                        reply_markup=kb,
+                        parse_mode="HTML",
+                    )
+                else:
+                    await message.answer_photo(photo_to_send)
                     await message.answer(
                         caption,
                         reply_markup=kb,
                         parse_mode="HTML",
                     )
-                except Exception as exc:
-                    logging.warning(f"Failed to send HTML navigation message for #{product.id} ({exc}), falling back to plain text.")
-                    plain_caption = (
-                        f"🔥 {product.name}\n\n"
-                        f"Promo Price: ${price_val:.2f}\n"
-                        f"Available Slots: {available_stock}\n\n"
-                        "Delivery: Instant after confirmation\n"
-                        "Support: 24/7 Available"
-                    )
-                    await message.answer(plain_caption, reply_markup=kb)
-            return
+                sent = True
+            except Exception as exc:
+                logging.warning(f"Failed to send Gemini navigation photo ({exc}), falling back to text.")
+
+        if not sent:
+            try:
+                await message.answer(
+                    caption,
+                    reply_markup=kb,
+                    parse_mode="HTML",
+                )
+            except Exception as exc:
+                logging.warning(f"Failed to send HTML navigation message ({exc}), falling back to plain text.")
+                plain_caption = (
+                    "🔥 GOOGLE GEMINI AI PLANS — PRIMEHUB\n\n"
+                    "1. Gemini AI Pro 12 Months — ₹599 (5TB + Antigravity)\n"
+                    "2. Gemini AI Plus 6 Months — ₹249 (No Card Needed)\n\n"
+                    "Works on fresh Gmail accounts only.\n"
+                    "Instant Delivery • Full Replacement Warranty"
+                )
+                await message.answer(plain_caption, reply_markup=kb)
+        return
 
     # 2. Universal Product / Category Deep Link (e.g. ?start=p_12, ?start=chatgpt, ?start=spotify)
     if payload and not payload.startswith("ref_"):
@@ -416,6 +427,43 @@ async def growth_channel_callback(call: CallbackQuery):
         parse_mode="HTML",
     )
     await call.answer()
+
+
+@router.callback_query(F.data == "gemini_guide")
+async def cb_gemini_guide(call: CallbackQuery):
+    await call.answer()
+    guide_text = (
+        "📖 <b>STEP-BY-STEP ACTIVATION GUIDE</b>\n\n"
+        "🚨 <b>RULE #1 — READ BEFORE STARTING:</b>\n"
+        "All activation links work <b>ONLY on clean / fresh Google accounts</b> (no active Google One subscription).\n\n"
+        "━━━━━━━━━━━━━━━━━━━━━━\n"
+        "⚡ <b>PLAN 1: GEMINI AI PLUS 6 MONTHS (₹249)</b>\n"
+        "<i>✅ NO CREDIT OR DEBIT CARD NEEDED</i>\n\n"
+        "1️⃣ Copy the activation link delivered to you in this bot.\n"
+        "2️⃣ Open Google Chrome on your device with your <b>fresh Gmail account</b> logged in.\n"
+        "3️⃣ Paste the link into Chrome and press Enter.\n"
+        "4️⃣ Click <b>Activate Plan / Redeem</b> — Done! Your 6-month plan is active immediately.\n\n"
+        "━━━━━━━━━━━━━━━━━━━━━━\n"
+        "🚀 <b>PLAN 2: GEMINI AI PRO 12 MONTHS (₹599)</b>\n"
+        "<i>💳 Requires any valid Visa/Mastercard debit or credit card, or virtual card</i>\n\n"
+        "1️⃣ <b>Connect to a USA VPN</b> on your phone or laptop (Keep connected throughout).\n"
+        "2️⃣ Open Google Student Offer: <code>https://gemini.google/students/</code>\n"
+        "3️⃣ Sign in with your fresh Google account & click <b>Claim Student Offer</b>.\n"
+        "4️⃣ You will be redirected to the SheerID verification page. <b>Copy the FULL URL</b> from your browser's address bar.\n"
+        "5️⃣ Open: <code>https://www.geminipass.si/</code>\n"
+        "6️⃣ Paste the CDK key received in bot into 'Access Key (CDKey)' field.\n"
+        "7️⃣ Paste your copied SheerID URL into 'SheerID Verification Link' field & click <b>Start Verification</b>.\n"
+        "8️⃣ Once approved, click <b>Open Student Offer Claim Link</b>.\n"
+        "9️⃣ Add your card details, confirm subscription, and enjoy 5TB + Gemini Advanced!\n\n"
+        "🛡️ <b>WARRANTIES:</b>\n"
+        "• <b>2-Hour Hold Link Warranty:</b> Please redeem within 6 hours of purchase.\n"
+        "• <b>7-Day Warranty After Activation:</b> Replacement guarantee if any issue arises."
+    )
+    kb = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="💬 Need Help? Contact Live Support", callback_data="help:home")],
+        [InlineKeyboardButton(text="🛍 Browse All Products", callback_data="shop")],
+    ])
+    await call.message.answer(guide_text, reply_markup=kb, parse_mode="HTML")
 
 
 @router.callback_query(F.data == "growth:recommend")

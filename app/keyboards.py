@@ -96,21 +96,50 @@ def product_kb(
 
 
 def meta_gemini_landing_kb(product_id: int, price: float, available_stock: int = 0) -> InlineKeyboardMarkup:
-    if available_stock > 0:
-        rows = [
-            [InlineKeyboardButton(text=f"⚡ Buy 18 Months Now — ${price:.2f}", callback_data=f"paymenu:{product_id}:1")],
-            [
-                InlineKeyboardButton(text="🛒 Choose Quantity", callback_data=f"quantity:{product_id}:1"),
-                InlineKeyboardButton(text="💬 Live Support", callback_data="help:home"),
-            ],
-            [InlineKeyboardButton(text="🛍 Browse All Products", callback_data="shop")],
-        ]
-    else:
-        rows = [
-            [InlineKeyboardButton(text="🔔 Notify Me on Restock", callback_data=f"stocknotify:{product_id}")],
-            [InlineKeyboardButton(text="💬 Pre-order with Support", callback_data="help:home")],
-            [InlineKeyboardButton(text="🛍 Browse All Products", callback_data="shop")],
-        ]
+    rows = [
+        [InlineKeyboardButton(text=f"⚡ Instant Checkout — ${price:.2f}", callback_data=f"paymenu:{product_id}:1")],
+        [
+            InlineKeyboardButton(text="📖 Activation Guide", callback_data="gemini_guide"),
+            InlineKeyboardButton(text="💬 Live Support", callback_data="help:home"),
+        ],
+        [InlineKeyboardButton(text="🛍 Browse All Products", callback_data="shop")],
+    ]
+    return InlineKeyboardMarkup(inline_keyboard=rows)
+
+
+def meta_gemini_dual_kb(
+    product_12m_id: int | None = None,
+    price_12m: float = 6.99,
+    inr_12m: int = 599,
+    product_6m_id: int | None = None,
+    price_6m: float = 2.89,
+    inr_6m: int = 249,
+) -> InlineKeyboardMarkup:
+    rows = []
+    # 12M Pro button (5TB Storage)
+    cb_12m = f"paymenu:{product_12m_id}:1" if product_12m_id else "shop"
+    rows.append([
+        InlineKeyboardButton(
+            text=f"🚀 Buy Gemini Pro 12M (5TB) — ₹{inr_12m}",
+            callback_data=cb_12m,
+        )
+    ])
+
+    # 6M Plus button (No Card Needed)
+    cb_6m = f"paymenu:{product_6m_id}:1" if product_6m_id else "shop"
+    rows.append([
+        InlineKeyboardButton(
+            text=f"⚡ Buy Gemini Plus 6M (No Card) — ₹{inr_6m}",
+            callback_data=cb_6m,
+        )
+    ])
+
+    # Activation Guide + Live Support
+    rows.append([
+        InlineKeyboardButton(text="📖 Activation Guide", callback_data="gemini_guide"),
+        InlineKeyboardButton(text="💬 Live Support", callback_data="help:home"),
+    ])
+    rows.append([InlineKeyboardButton(text="🛍 Browse All Products", callback_data="shop")])
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 

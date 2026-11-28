@@ -55,30 +55,40 @@ async def product_stock_map(session, products) -> dict[int, int]:
     if not products:
         return result
 
-    # 1. Fetch live stock maps from all configured suppliers in fast cached mode
-    vente_stock_map: dict[int, int] = {}
-    try:
-        from app.services.ventebot import ventebot_client
-        if ventebot_client.is_configured():
-            vente_stock_map = await ventebot_client.get_all_stock_map()
-    except Exception as exc:
-        logger.warning(f"Error fetching VenteBot stock map: {exc}")
+    # 1. Fetch live stock maps from all configured suppliers in parallel via asyncio.gather
+    async def _fetch_vente() -> dict[int, int]:
+        try:
+            from app.services.ventebot import ventebot_client
+            if ventebot_client.is_configured():
+                return await ventebot_client.get_all_stock_map()
+        except Exception as exc:
+            logger.warning(f"Error fetching VenteBot stock map: {exc}")
+        return {}
 
-    cuppon_stock_map: dict[str, int] = {}
-    try:
-        from app.services.cupponshub import cupponshub_client
-        if cupponshub_client.is_configured():
-            cuppon_stock_map = await cupponshub_client.get_all_stock_map()
-    except Exception as exc:
-        logger.warning(f"Error fetching Cuppon'sHub stock map: {exc}")
+    async def _fetch_cuppon() -> dict[str, int]:
+        try:
+            from app.services.cupponshub import cupponshub_client
+            if cupponshub_client.is_configured():
+                return await cupponshub_client.get_all_stock_map()
+        except Exception as exc:
+            logger.warning(f"Error fetching Cuppon'sHub stock map: {exc}")
+        return {}
 
-    paglu_stock_map: dict[str, int] = {}
-    try:
-        from app.services.loot_paglu import loot_paglu_client
-        if loot_paglu_client.is_configured():
-            paglu_stock_map = await loot_paglu_client.get_all_stock_map()
-    except Exception as exc:
-        logger.warning(f"Error fetching LootPaglu stock map: {exc}")
+    async def _fetch_paglu() -> dict[str, int]:
+        try:
+            from app.services.loot_paglu import loot_paglu_client
+            if loot_paglu_client.is_configured():
+                return await loot_paglu_client.get_all_stock_map()
+        except Exception as exc:
+            logger.warning(f"Error fetching LootPaglu stock map: {exc}")
+        return {}
+
+    vente_res, cuppon_res, paglu_res = await asyncio.gather(
+        _fetch_vente(), _fetch_cuppon(), _fetch_paglu(), return_exceptions=True
+    )
+    vente_stock_map = vente_res if isinstance(vente_res, dict) else {}
+    cuppon_stock_map = cuppon_res if isinstance(cuppon_res, dict) else {}
+    paglu_stock_map = paglu_res if isinstance(paglu_res, dict) else {}
 
     from app.services.ventebot import get_ventebot_target_id
     from app.services.cupponshub import get_cupponshub_target_id
@@ -166,15 +176,25 @@ def product_caption(product, available_stock: int = 0) -> str:
         f"👇 Choose an option below to proceed."
     )
 
-    # Telegram limit for photo caption is 1024 characters.
-    max_desc_len = max(50, 1020 - len(header) - len(footer))
     raw_desc = (product.description or "").strip()
-    if len(raw_desc) > max_desc_len:
-        desc = escape(raw_desc[:max_desc_len - 3]) + "..."
+    if raw_desc:
+        desc_block = f"📝 <b>Details & Specifications:</b>\n<blockquote expandable>{escape(raw_desc)}</blockquote>\n"
     else:
-        desc = escape(raw_desc)
+        desc_block = ""
 
-    return f"{header}{desc}{footer}"
+    return f"{header}{desc_block}{footer}"
+
+
+def compact_photo_caption(product, available_stock: int = 0) -> str:
+    safe_name = escape(product.name or "")
+    safe_category = escape(product.category or "")
+    stock_text = f"🟢 Stock: <b>{available_stock}</b>" if available_stock > 0 else "🔴 <b>Out of Stock</b>"
+    return (
+        f"🔥 <b>{safe_name}</b>\n"
+        f"📂 {safe_category} | {stock_text}\n"
+        f"💵 Price: <b>${float(product.price):.2f} USD</b>\n"
+        f"⚡ <i>See full specifications below 👇</i>"
+    )
 
 
 @router.message(CommandStart())
@@ -394,13 +414,30 @@ async def show_product(call: CallbackQuery):
         sent = False
         if product.image_file_id:
             try:
-                await call.bot.send_photo(
-                    chat_id=chat_id,
-                    photo=product.image_file_id,
-                    caption=caption,
-                    reply_markup=kb,
-                    parse_mode="HTML",
-                )
+                if len(caption) <= 1024:
+                    await call.bot.send_photo(
+                        chat_id=chat_id,
+                        photo=product.image_file_id,
+                        caption=caption,
+                        reply_markup=kb,
+                        parse_mode="HTML",
+                    )
+                else:
+                    # Description exceeds 1024 photo caption limit:
+                    # Send photo with concise card summary, then send full details message with full description
+                    short_caption = compact_photo_caption(product, available_stock)
+                    await call.bot.send_photo(
+                        chat_id=chat_id,
+                        photo=product.image_file_id,
+                        caption=short_caption,
+                        parse_mode="HTML",
+                    )
+                    await call.bot.send_message(
+                        chat_id=chat_id,
+                        text=caption,
+                        reply_markup=kb,
+                        parse_mode="HTML",
+                    )
                 sent = True
             except Exception as exc:
                 logging.warning(f"Failed to send product photo for #{product.id} ({exc}), falling back to text.")

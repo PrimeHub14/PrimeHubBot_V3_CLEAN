@@ -213,6 +213,14 @@ async def render_outofstock_dashboard(session: AsyncSession) -> tuple[str, Inlin
 @router.message(Command("admin"))
 async def admin(message: Message):
     if not admin_only(message):
+        uid = message.from_user.id if message.from_user else "unknown"
+        await message.answer(
+            f"⛔ <b>Access Restricted</b>\n\n"
+            f"Your Telegram ID is <code>{uid}</code>.\n"
+            f"You are not configured as an administrator in ADMIN_IDS.\n"
+            f"Contact the bot owner or add your ID in Railway environment variables.",
+            parse_mode="HTML",
+        )
         return
     async with SessionLocal() as session:
         hide_oos = await repo.get_setting_bool(session, "hide_out_of_stock", default=False)
@@ -658,38 +666,102 @@ async def perform_autolink(session: AsyncSession) -> tuple[int, list[str]]:
     logs = []
 
     # Rules: (keywords, cuppon_keys, paglu_ids, vente_ids)
+    # Ordered specific to general: matching more specific duration/variant first!
     catalog_rules = [
+        # Gemini AI Plans
+        (["gemini", "6 month"], ["gemini_plus_6_months"], [], [121, 117]),
+        (["gemini", "6m"], ["gemini_plus_6_months"], [], [121, 117]),
+        (["gemini", "12 month"], ["gemini_plus_12m_links"], [], [117, 121]),
+        (["gemini", "12m"], ["gemini_plus_12m_links"], [], [117, 121]),
+        (["gemini", "1 year"], ["gemini_plus_12m_links"], [], [117, 121]),
         (["gemini", "google one", "google ai"], ["gemini_plus_12m_links", "gemini_plus_6_months"], [], [121, 117]),
-        (["apple music"], ["apple_music_5m"], ["paglu_2"], []),
-        (["adobe express", "adobe"], ["adobe_express_12_month"], ["paglu_3"], []),
-        (["spotify"], ["spotify_3m_reedem_link"], [], []),
-        (["notion"], ["notion_plus_12m", "notion_business_3m_coupon"], ["paglu_12"], []),
-        (["office 365", "microsoft 365", "m365", "ms office"], ["microsoft_office_365_plus_1_year", "microsoft_office_ltsc_professional_plus_2024_key_global"], [], []),
-        (["windows 11", "win 11", "windows 10"], ["windows_11_pro_retail_key_global"], [], []),
+
+        # Apple Music & Services
+        (["apple music", "5 month"], ["apple_music_5m"], ["paglu_2"], [127]),
+        (["apple music", "5m"], ["apple_music_5m"], ["paglu_2"], [127]),
+        (["apple music"], ["apple_music_5m"], ["paglu_2"], [127]),
+        (["apple tv"], ["apple_tv_12_months", "apple_tv_plus_12m"], [], []),
+
+        # Adobe Plans
+        (["adobe express", "12 month"], ["adobe_express_12_month"], ["paglu_3"], []),
+        (["adobe express", "12m"], ["adobe_express_12_month"], ["paglu_3"], []),
+        (["adobe express"], ["adobe_express_12_month"], ["paglu_3"], []),
+        (["adobe creative cloud", "3 month"], ["adobe_creative_cloud_pro_3m"], [], []),
+        (["adobe creative cloud", "1 month"], ["adobe_creative_cloud_pro_1m"], [], []),
+        (["adobe creative cloud"], ["adobe_creative_cloud_pro_3m", "adobe_creative_cloud_pro_1m"], [], []),
+        (["adobe"], ["adobe_express_12_month"], ["paglu_3"], []),
+
+        # CapCut
+        (["capcut", "7 day"], ["capcut_pro_7d_500_crd_fw"], [], []),
+        (["capcut", "7d"], ["capcut_pro_7d_500_crd_fw"], [], []),
+        (["capcut", "1 month"], ["capcut_pro_1_month_fw"], [], []),
+        (["capcut", "1m"], ["capcut_pro_1_month_fw"], [], []),
+        (["capcut", "6 month"], ["capcut_pro_6_month_private"], [], []),
+        (["capcut", "6m"], ["capcut_pro_6_month_private"], [], []),
+        (["capcut"], ["capcut_pro_1_month_fw", "capcut_pro_7d_500_crd_fw", "capcut_pro_6_month_private"], [], []),
+
+        # Canva
+        (["canva", "admin"], ["canva_pro_admin_500_invitations"], [], []),
+        (["canva", "panel"], ["canva_pro_admin_500_invitations"], [], []),
+        (["canva", "private"], ["canva_pro_private_1_year"], [], []),
+        (["canva", "1 year"], ["canva_pro_private_1_year"], [], []),
         (["canva"], ["canva_pro_1_month_team_invite", "canva_pro_admin_500_invitations"], [], []),
-        (["chatgpt", "chat gpt", "openai", "codex"], ["chatgpt_plus_1_month", "api_chatgpt_codex_10m_token_1_day", "chatgpt_go_3_months"], [], []),
-        (["claude"], ["api_claude_10m_token_1_day", "api_claude_50m_token_2_day"], [], []),
+
+        # ElevenLabs
+        (["elevenlabs", "12 month"], ["elevenreader_ultra_12_months"], [], [2, 119]),
+        (["elevenlabs", "3 month"], [], [], [2, 119]),
+        (["elevenlabs", "creator"], ["elevenreader_ultra_12_months"], [], [2, 119]),
+        (["elevenlabs"], ["elevenreader_ultra_12_months"], [], [2, 119]),
+        (["elevenreader", "eleven reader"], ["elevenreader_ultra_12_months"], [], [119]),
+
+        # NordVPN & Surfshark
         (["nord vpn", "nordvpn"], ["nord_vpn_3m_account"], [], []),
         (["surfshark"], ["surfshark_vpn_2m"], [], []),
-        (["ilovepdf"], ["ilovepdf_premium_1y"], [], []),
-        (["coursera"], ["coursera_premium_12_months"], [], []),
-        (["duolingo"], ["duolingo_super_12m"], ["paglu_1"], []),
-        (["udemy"], ["udemy_personal_plan_1m"], [], []),
-        (["edx"], ["edx_premium_12months"], [], []),
-        (["capcut"], ["capcut_pro_1_month_fw", "capcut_pro_7d_500_crd_fw"], [], []),
-        (["figma"], ["figma_pro_edu_2yrs"], [], []),
-        (["meesho"], [], ["paglu_8"], []),
-        (["hotmail"], ["hotmail_trust_private"], [], []),
-        (["outlook"], ["outlook_mail_trust_private"], [], []),
-        (["icloud"], ["icloud_mail_account_no_api_only_web"], [], []),
-        (["elevenlabs", "eleven labs"], [], [], [2]),
-        (["elevenreader", "eleven reader"], ["elevenreader_ultra_12_months"], [], [119]),
-        (["lovable"], [], [], [4]),
+
+        # YouTube Premium
+        (["youtube", "3m"], ["youtube_premium_3m_redeem"], [], [128]),
+        (["youtube", "3 month"], ["youtube_premium_3m_redeem"], [], [128]),
+        (["youtube"], ["youtube_premium_3m_redeem", "youtube_premium_1m"], [], [128]),
+
+        # Spotify
+        (["spotify"], ["spotify_3m_reedem_link"], [], []),
+
+        # Notion
+        (["notion"], ["notion_plus_12m", "notion_business_3m_coupon"], ["paglu_12"], []),
+
+        # Office & Windows
+        (["office 365", "microsoft 365", "m365", "ms office"], ["microsoft_office_365_plus_1_year", "microsoft_office_ltsc_professional_plus_2024_key_global"], [], []),
+        (["windows 11", "win 11", "windows 10"], ["windows_11_pro_retail_key_global"], [], []),
+
+        # ChatGPT & Claude
+        (["chatgpt plus", "chatgpt 1 month"], ["chatgpt_plus_1_month"], [], []),
+        (["chatgpt", "chat gpt", "openai", "codex"], ["chatgpt_plus_1_month", "api_chatgpt_codex_10m_token_1_day", "chatgpt_go_3_months"], [], []),
+        (["claude", "5x"], ["api_claude_10m_token_1_day"], [], [125]),
+        (["claude", "20x"], ["api_claude_50m_token_2_day"], [], [126]),
+        (["claude"], ["api_claude_10m_token_1_day", "api_claude_50m_token_2_day"], [], [125, 126]),
+
+        # AI & Developer Tools
+        (["cursor"], [], [], [3, 120]),
+        (["gamma"], [], [], [6, 122]),
+        (["manus"], [], [], [9, 123]),
+        (["lovable"], [], [], [4, 124]),
         (["replit"], [], [], [5]),
         (["framer"], [], [], [7]),
         (["granola"], [], [], [8]),
         (["linear"], [], [], [10]),
         (["picsart"], [], [], [118]),
+
+        # Education & Media
+        (["ilovepdf"], ["ilovepdf_premium_1y"], [], []),
+        (["coursera"], ["coursera_premium_12_months"], [], []),
+        (["duolingo"], ["duolingo_super_12m"], ["paglu_1"], []),
+        (["udemy"], ["udemy_personal_plan_1m"], [], []),
+        (["edx"], ["edx_premium_12months"], [], []),
+        (["figma"], ["figma_pro_edu_2yrs"], [], []),
+        (["meesho"], [], ["paglu_8"], []),
+        (["hotmail"], ["hotmail_trust_private"], [], []),
+        (["outlook"], ["outlook_mail_trust_private"], [], []),
+        (["icloud"], ["icloud_mail_account_no_api_only_web"], [], []),
     ]
 
     for prod in all_products:
@@ -720,7 +792,7 @@ async def perform_autolink(session: AsyncSession) -> tuple[int, list[str]]:
             paglu_ids = item[2]
             vente_ids = item[3] if len(item) > 3 else []
 
-            if any(kw in name_lower for kw in keywords):
+            if all(kw in name_lower for kw in keywords):
                 candidates = []
 
                 for ckey in cuppon_keys:

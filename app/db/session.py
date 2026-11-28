@@ -69,6 +69,7 @@ async def init_db() -> None:
             "CREATE UNIQUE INDEX IF NOT EXISTS uq_wishlist_user_product "
             "ON wishlist_items (user_id, product_id)"
         ))
+        await conn.execute(text("ALTER TABLE product_views ADD COLUMN IF NOT EXISTS reminded_at TIMESTAMPTZ"))
         await conn.execute(text(
             "CREATE INDEX IF NOT EXISTS ix_product_views_user_created "
             "ON product_views (user_id, created_at DESC)"

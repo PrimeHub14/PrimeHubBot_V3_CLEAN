@@ -11,7 +11,7 @@ def sanitize_slug(text: str) -> str:
 def render_gemini_bridge_html(
     bot_username: str,
     utm_source: str = "meta",
-    utm_campaign: str = "gemini18",
+    utm_campaign: str = "gemini",
     pixel_id: str | None = None,
 ) -> str:
     cache_buster = int(time.time())
@@ -19,10 +19,13 @@ def render_gemini_bridge_html(
     effective_pixel = pixel_id or settings.META_PIXEL_ID or "2035067993878515"
 
     raw_payload = f"meta_{utm_source}_{utm_campaign}".strip("_")
-    payload = sanitize_slug(raw_payload) or "gemini18"
+    payload = sanitize_slug(raw_payload) or "gemini"
 
-    deep_link = f"tg://resolve?domain={html.escape(effective_bot)}&start={html.escape(payload)}"
-    web_fallback = f"https://t.me/{html.escape(effective_bot)}?start={html.escape(payload)}"
+    deep_link_12m = f"tg://resolve?domain={html.escape(effective_bot)}&start=meta_gemini12m_599"
+    web_fallback_12m = f"https://t.me/{html.escape(effective_bot)}?start=meta_gemini12m_599"
+
+    deep_link_6m = f"tg://resolve?domain={html.escape(effective_bot)}&start=meta_gemini6m_249"
+    web_fallback_6m = f"https://t.me/{html.escape(effective_bot)}?start=meta_gemini6m_249"
 
     pixel_code = ""
     if effective_pixel:
@@ -40,9 +43,9 @@ def render_gemini_bridge_html(
     fbq('init', '{html.escape(effective_pixel)}');
     fbq('track', 'PageView');
     fbq('track', 'ViewContent', {{
-      content_name: 'Gemini AI Pro 18 Months + 5TB Special',
+      content_name: 'Google Gemini AI Pro & Plus Plans',
       content_category: 'AI Subscription',
-      value: 199.00,
+      value: 249.00,
       currency: 'INR'
     }});
     </script>
@@ -63,30 +66,29 @@ def render_gemini_bridge_html(
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>🎁 GEMINI AI PRO + 5TB + ANTIGRAVITY — 18 Months (Just ₹199)</title>
-  <meta name="description" content="Single-click activation on your own Google email. Get 18 Months of Gemini Advanced, 5TB Google Cloud Storage, Antigravity, Veo 3 and 1-month warranty for only ₹199!">
-  <meta property="og:title" content="GEMINI AI PRO + 5TB + ANTIGRAVITY — 18 Months (Just ₹199)">
-  <meta property="og:description" content="Single-click activation on your personal email. 5TB Storage + Gemini Advanced. Instant Telegram Delivery!">
-  <meta property="og:image" content="https://primehubbotv3clean-production.up.railway.app/gemini-poster.jpg">
+  <title>🎁 GOOGLE GEMINI AI — 12 Months Pro (₹599) & 6 Months Plus (₹249)</title>
+  <meta name="description" content="Powerful Google AI at Unbeatable Prices: Gemini AI Pro 12M for ₹599 or Gemini AI Plus 6M (No Card Needed) for ₹249 on fresh Gmail. Instant Telegram Bot Delivery!">
+  <meta property="og:title" content="GOOGLE GEMINI AI — 12 Months Pro (₹599) & 6 Months Plus (₹249)">
+  <meta property="og:description" content="Choose between 12 Months Pro (5TB Storage) or 6 Months Plus (No Card Needed). Instant activation on fresh Gmail!">
+  <meta property="og:image" content="https://primehubbotv3clean-production.up.railway.app/gemini-banner.jpg">
   <meta property="og:type" content="product">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://primehubbotv3clean-production.up.railway.app/gemini-poster.jpg">
+  <meta name="twitter:image" content="https://primehubbotv3clean-production.up.railway.app/gemini-banner.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   {pixel_code}
   <style>
     :root {{
-      --bg: #070a12;
-      --card-bg: rgba(17, 24, 43, 0.75);
-      --card-border: rgba(66, 133, 244, 0.28);
-      --primary: #2979ff;
-      --primary-hover: #1c68e3;
-      --accent: #a855f7;
+      --bg: #05070e;
+      --card-bg: rgba(15, 23, 42, 0.85);
+      --card-border: rgba(59, 130, 246, 0.3);
+      --primary: #2563eb;
+      --pro-accent: #ef4444;
+      --plus-accent: #10b981;
+      --gold: #f59e0b;
       --text: #f8fafc;
       --text-muted: #94a3b8;
-      --highlight: #00e676;
-      --warning: #f59e0b;
     }}
     * {{
       box-sizing: border-box;
@@ -96,93 +98,86 @@ def render_gemini_bridge_html(
       -webkit-tap-highlight-color: transparent;
     }}
     body {{
-      background: radial-gradient(circle at 50% 0%, #172554 0%, #090d16 65%, #05070c 100%);
+      background: radial-gradient(circle at 50% 0%, #1e1b4b 0%, #090d16 55%, #030712 100%);
       color: var(--text);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 14px 14px 100px;
+      padding: 12px 12px 110px;
       overflow-x: hidden;
     }}
     .container {{
-      max-width: 500px;
+      max-width: 600px;
       width: 100%;
       margin: 0 auto;
     }}
 
-    /* Brand Header */
+    /* Top Brand Header */
     .brand-header {{
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 8px 12px;
-      background: rgba(15, 23, 42, 0.7);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 8px 14px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 999px;
-      margin-bottom: 16px;
-      backdrop-filter: blur(10px);
+      margin-bottom: 14px;
+      backdrop-filter: blur(12px);
     }}
     .brand-logo-wrap {{
       display: flex;
       align-items: center;
       gap: 8px;
     }}
-    .brand-icon {{
-      width: 24px;
-      height: 24px;
-      border-radius: 6px;
-      background: linear-gradient(135deg, #a855f7 0%, #2979ff 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 13px;
-      font-weight: 900;
-      color: #fff;
+    .brand-crown {{
+      font-size: 16px;
+      line-height: 1;
     }}
     .brand-name {{
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: 0.4px;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
       color: #ffffff;
     }}
     .brand-name span {{
-      color: #93c5fd;
+      color: #60a5fa;
     }}
     .brand-verified {{
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
       font-size: 11px;
       font-weight: 700;
-      color: #69f0ae;
-      background: rgba(0, 230, 118, 0.12);
-      border: 1px solid rgba(0, 230, 118, 0.35);
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.4);
       padding: 3px 10px;
       border-radius: 999px;
     }}
 
+    /* Title Block */
     .badge {{
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: rgba(41, 121, 255, 0.15);
-      border: 1px solid rgba(41, 121, 255, 0.45);
-      color: #93c5fd;
-      padding: 6px 14px;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+      padding: 5px 14px;
       border-radius: 999px;
       font-size: 11px;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.6px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }}
     .pulse-dot {{
       width: 8px;
       height: 8px;
-      background: var(--highlight);
+      background: #ef4444;
       border-radius: 50%;
-      box-shadow: 0 0 10px var(--highlight);
+      box-shadow: 0 0 10px #ef4444;
       animation: pulse 1.8s infinite;
     }}
     @keyframes pulse {{
@@ -191,11 +186,11 @@ def render_gemini_bridge_html(
       100% {{ transform: scale(0.9); opacity: 0.8; }}
     }}
     .title {{
-      font-size: 25px;
+      font-size: 26px;
       font-weight: 900;
       line-height: 1.25;
       margin-bottom: 6px;
-      background: linear-gradient(135deg, #ffffff 25%, #93c5fd 65%, #c084fc 100%);
+      background: linear-gradient(135deg, #ffffff 20%, #93c5fd 60%, #c084fc 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       text-align: center;
@@ -203,28 +198,27 @@ def render_gemini_bridge_html(
     .subtitle {{
       color: var(--text-muted);
       font-size: 13px;
-      line-height: 1.5;
-      margin-bottom: 16px;
+      line-height: 1.45;
+      margin-bottom: 14px;
       text-align: center;
     }}
 
-    /* Hero Poster Showcase (Full 1:1 Creative) */
-    .hero-poster-card {{
+    /* Official Creative Banner Showcase */
+    .hero-banner-card {{
       position: relative;
-      border-radius: 20px;
+      border-radius: 18px;
       overflow: hidden;
-      margin-bottom: 16px;
-      border: 2px solid rgba(168, 85, 247, 0.45);
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7), 0 0 35px rgba(168, 85, 247, 0.25);
+      margin-bottom: 14px;
+      border: 2px solid rgba(168, 85, 247, 0.5);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.8), 0 0 35px rgba(168, 85, 247, 0.3);
       background: #090d16;
     }}
-    .hero-poster-img {{
+    .hero-banner-img {{
       width: 100%;
       height: auto;
-      aspect-ratio: 1 / 1;
       display: block;
-      border-top-left-radius: 18px;
-      border-top-right-radius: 18px;
+      border-top-left-radius: 16px;
+      border-top-right-radius: 16px;
     }}
     .poster-footer-bar {{
       display: flex;
@@ -232,7 +226,7 @@ def render_gemini_bridge_html(
       justify-content: center;
       gap: 6px;
       background: linear-gradient(90deg, rgba(15, 23, 42, 0.98), rgba(30, 27, 75, 0.98));
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
       padding: 10px 14px;
       font-size: 11.5px;
       font-weight: 700;
@@ -240,30 +234,54 @@ def render_gemini_bridge_html(
       text-align: center;
     }}
     .poster-footer-bar span.hl {{
-      color: #00e676;
+      color: #34d399;
     }}
 
-    .deal-card {{
-      background: var(--card-bg);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--card-border);
-      border-radius: 20px;
-      padding: 18px;
+    /* Fresh Account Crucial Notice */
+    .fresh-account-alert {{
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.15) 0%, rgba(239, 68, 68, 0.15) 100%);
+      border: 1.5px solid rgba(245, 158, 11, 0.55);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+    }}
+    .alert-icon {{
+      font-size: 20px;
+      line-height: 1;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }}
+    .alert-text {{
+      font-size: 12px;
+      color: #fef3c7;
+      line-height: 1.45;
+    }}
+    .alert-text strong {{
+      color: #fbbf24;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }}
+
+    /* Urgency Timer & Stock Bar */
+    .urgency-wrap {{
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 10px 14px;
       margin-bottom: 18px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
     }}
     .timer-bar {{
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px dashed rgba(245, 158, 11, 0.45);
-      padding: 9px 14px;
-      border-radius: 12px;
       font-size: 12px;
       color: #fbbf24;
-      margin-bottom: 12px;
+      margin-bottom: 8px;
       font-weight: 700;
     }}
     .countdown {{
@@ -271,14 +289,6 @@ def render_gemini_bridge_html(
       color: #f59e0b;
       font-variant-numeric: tabular-nums;
       font-size: 14px;
-    }}
-
-    .stock-progress-wrap {{
-      background: rgba(15, 23, 42, 0.8);
-      border-radius: 10px;
-      padding: 8px 12px;
-      margin-bottom: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.06);
     }}
     .stock-header {{
       display: flex;
@@ -299,173 +309,228 @@ def render_gemini_bridge_html(
     }}
     .stock-fill {{
       height: 100%;
-      width: 86%;
       background: linear-gradient(90deg, #f59e0b, #ef4444);
       border-radius: 999px;
     }}
 
-    /* Price Anchor */
-    .price-box {{
-      background: linear-gradient(135deg, rgba(41, 121, 255, 0.15) 0%, rgba(168, 85, 247, 0.15) 100%);
-      border: 1px solid rgba(41, 121, 255, 0.4);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 16px;
+    /* Plan Cards Section */
+    .plan-section-title {{
+      font-size: 16px;
+      font-weight: 900;
       text-align: center;
+      margin-bottom: 14px;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
     }}
-    .price-original {{
-      font-size: 13px;
+    .plans-grid {{
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-bottom: 22px;
+    }}
+
+    /* Individual Plan Card */
+    .plan-card {{
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(14px);
+      border-radius: 20px;
+      padding: 18px;
+      position: relative;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }}
+    
+    /* 12M Pro Card (Red/Blue Glow) */
+    .plan-card.pro-plan {{
+      border: 2px solid rgba(239, 68, 68, 0.6);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6), 0 0 25px rgba(239, 68, 68, 0.2);
+    }}
+    /* 6M Plus Card (Green/Purple Glow) */
+    .plan-card.plus-plan {{
+      border: 2px solid rgba(16, 185, 129, 0.6);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6), 0 0 25px rgba(16, 185, 129, 0.2);
+    }}
+
+    .card-top-tag {{
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }}
+    .tag-pro {{
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid rgba(239, 68, 68, 0.6);
+      color: #fca5a5;
+    }}
+    .tag-plus {{
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid rgba(16, 185, 129, 0.6);
+      color: #6ee7b7;
+    }}
+
+    .plan-header {{
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 10px;
+    }}
+    .plan-title {{
+      font-size: 20px;
+      font-weight: 900;
+      color: #ffffff;
+    }}
+    .plan-duration {{
+      font-size: 12px;
+      color: #94a3b8;
+    }}
+    .price-wrap {{
+      text-align: right;
+    }}
+    .price-strike {{
+      font-size: 11.5px;
       color: #94a3b8;
       text-decoration: line-through;
     }}
-    .price-highlight {{
-      font-size: 30px;
+    .price-bold {{
+      font-size: 28px;
       font-weight: 900;
-      color: var(--highlight);
-      margin: 4px 0;
-      letter-spacing: -0.5px;
+      line-height: 1;
     }}
-    .price-tagline {{
-      font-size: 12px;
-      color: #93c5fd;
-      font-weight: 700;
+    .price-pro {{
+      color: #f87171;
+      text-shadow: 0 0 18px rgba(239, 68, 68, 0.4);
+    }}
+    .price-plus {{
+      color: #34d399;
+      text-shadow: 0 0 18px rgba(16, 185, 129, 0.4);
     }}
 
-    .features {{
-      list-style: none;
+    /* Card Requirement Callout */
+    .requirement-callout {{
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      font-size: 11.5px;
+      font-weight: 700;
       display: flex;
-      flex-direction: column;
-      gap: 11px;
-      margin-bottom: 18px;
+      align-items: center;
+      gap: 6px;
     }}
-    .feature-item {{
+    .callout-pro {{
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }}
+    .callout-plus {{
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+    }}
+
+    .plan-features {{
+      list-style: none;
+      margin-bottom: 16px;
+    }}
+    .plan-feature-item {{
       display: flex;
       align-items: flex-start;
-      gap: 12px;
-      font-size: 13px;
+      gap: 10px;
+      padding: 6px 0;
+      font-size: 12.5px;
       line-height: 1.4;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
     }}
-    .feature-icon {{
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 28px;
-      height: 28px;
-      min-width: 28px;
-      background: rgba(41, 121, 255, 0.2);
-      border-radius: 8px;
-      color: #60a5fa;
-      font-size: 15px;
+    .plan-feature-item:last-child {{
+      border-bottom: none;
     }}
-    .feature-item strong {{
+    .plan-feature-item strong {{
       color: #ffffff;
+    }}
+    .feat-icon {{
+      font-size: 16px;
+      line-height: 1;
+      flex-shrink: 0;
+      margin-top: 1px;
     }}
 
-    .cta-btn {{
-      display: block;
+    /* CTA Buttons */
+    .plan-cta-btn {{
       width: 100%;
-      background: linear-gradient(135deg, #0088cc 0%, #2979ff 55%, #7c3aed 100%);
       color: #ffffff;
-      text-decoration: none;
-      padding: 16px 20px;
-      border-radius: 16px;
+      font-size: 15px;
       font-weight: 900;
-      font-size: 16px;
-      text-align: center;
-      box-shadow: 0 8px 25px rgba(0, 136, 204, 0.45);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-      cursor: pointer;
       border: none;
-      outline: none;
+      border-radius: 14px;
+      padding: 14px 18px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      text-decoration: none;
+      transition: transform 0.15s ease, filter 0.2s ease;
     }}
-    .cta-btn:active {{
+    .btn-pro {{
+      background: linear-gradient(135deg, #dc2626 0%, #b91c1c 50%, #9333ea 100%);
+      box-shadow: 0 8px 25px rgba(220, 38, 38, 0.4);
+    }}
+    .btn-plus {{
+      background: linear-gradient(135deg, #059669 0%, #047857 50%, #0284c7 100%);
+      box-shadow: 0 8px 25px rgba(5, 150, 105, 0.4);
+    }}
+    .plan-cta-btn:hover {{
+      filter: brightness(1.1);
+    }}
+    .plan-cta-btn:active {{
       transform: scale(0.98);
     }}
-    .cta-subtext {{
-      display: block;
-      font-size: 11px;
+    .btn-subtext {{
+      font-size: 10.5px;
       font-weight: 600;
       opacity: 0.9;
-      margin-top: 4px;
-      color: #e0f2fe;
-    }}
-    .guarantees {{
-      display: flex;
-      justify-content: space-around;
-      margin-top: 14px;
-      color: var(--text-muted);
-      font-size: 11px;
-      font-weight: 700;
-    }}
-    .guarantee-item {{
-      display: flex;
-      align-items: center;
-      gap: 4px;
     }}
 
-    /* Steps Card */
-    .steps-card {{
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 18px;
+    /* Warranties Row */
+    .warranties-card {{
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 20px;
     }}
-    .step-line {{
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 12.5px;
-      margin-bottom: 8px;
+    .warranty-grid {{
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      text-align: center;
+    }}
+    .warranty-box {{
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+      padding: 8px 6px;
+      font-size: 11px;
+      font-weight: 700;
       color: #cbd5e1;
     }}
-    .step-num {{
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 22px;
-      height: 22px;
-      min-width: 22px;
-      background: rgba(245, 158, 11, 0.2);
-      border: 1px solid rgba(245, 158, 11, 0.5);
-      border-radius: 50%;
-      color: #fbbf24;
-      font-size: 11px;
-      font-weight: 800;
-    }}
-
-    /* Comparison Table */
-    .comp-table {{
-      width: 100%;
-      border-collapse: collapse;
+    .warranty-box span {{
+      display: block;
+      color: #60a5fa;
       font-size: 12px;
-      margin: 12px 0 18px;
-      background: rgba(15, 23, 42, 0.65);
-      border-radius: 14px;
-      overflow: hidden;
-      border: 1px solid rgba(255,255,255,0.08);
-    }}
-    .comp-table th, .comp-table td {{
-      padding: 10px 12px;
-      text-align: left;
-      border-bottom: 1px solid rgba(255,255,255,0.06);
-    }}
-    .comp-table th {{
-      background: rgba(30, 41, 59, 0.8);
-      color: #94a3b8;
-      font-weight: 700;
-      font-size: 11px;
-      text-transform: uppercase;
-    }}
-    .comp-table .winner {{
-      color: #00e676;
-      font-weight: 800;
-      background: rgba(0, 230, 118, 0.06);
-    }}
-    .comp-table .loser {{
-      color: #94a3b8;
+      margin-bottom: 3px;
     }}
 
+    /* Step-by-Step Activation Section */
     .section-title {{
       font-size: 15px;
       font-weight: 800;
@@ -475,17 +540,116 @@ def render_gemini_bridge_html(
       align-items: center;
       gap: 8px;
     }}
+    .guide-tabs {{
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }}
+    .guide-tab-btn {{
+      flex: 1;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(15, 23, 42, 0.6);
+      color: #94a3b8;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s ease;
+    }}
+    .guide-tab-btn.active {{
+      background: rgba(59, 130, 246, 0.2);
+      border-color: #3b82f6;
+      color: #ffffff;
+    }}
+    .guide-panel {{
+      display: none;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 20px;
+    }}
+    .guide-panel.active {{
+      display: block;
+    }}
+    .step-line {{
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: #cbd5e1;
+      line-height: 1.4;
+    }}
+    .step-line:last-child {{
+      margin-bottom: 0;
+    }}
+    .step-num {{
+      width: 22px;
+      height: 22px;
+      background: #3b82f6;
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 11px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }}
+
+    /* Comparison Table */
+    .comp-table {{
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 20px;
+      background: rgba(15, 23, 42, 0.6);
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.06);
+      font-size: 11.5px;
+    }}
+    .comp-table th, .comp-table td {{
+      padding: 10px 10px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }}
+    .comp-table th {{
+      background: rgba(30, 41, 59, 0.85);
+      color: #94a3b8;
+      font-weight: 800;
+      font-size: 11px;
+      text-transform: uppercase;
+    }}
+    .comp-table .winner-pro {{
+      color: #f87171;
+      font-weight: 800;
+      background: rgba(239, 68, 68, 0.06);
+    }}
+    .comp-table .winner-plus {{
+      color: #34d399;
+      font-weight: 800;
+      background: rgba(16, 185, 129, 0.06);
+    }}
+    .comp-table .loser {{
+      color: #94a3b8;
+    }}
+
+    /* Reviews */
     .reviews-card {{
       background: rgba(15, 23, 42, 0.6);
       border: 1px solid rgba(255,255,255,0.06);
-      border-radius: 16px;
-      padding: 14px;
+      border-radius: 14px;
+      padding: 12px;
       margin-bottom: 10px;
     }}
     .review-header {{
       display: flex;
       justify-content: space-between;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
       font-size: 12px;
     }}
     .reviewer {{
@@ -533,88 +697,85 @@ def render_gemini_bridge_html(
     }}
     .faq-toggle {{
       font-size: 16px;
-      transition: transform 0.2s;
+      color: #94a3b8;
+      transition: transform 0.2s ease;
     }}
 
-    /* Sticky Bottom Mobile Bar */
+    /* Sticky Bottom Dual Bar on Mobile */
     .sticky-bar {{
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      background: rgba(7, 10, 18, 0.94);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background: rgba(7, 10, 18, 0.96);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid rgba(59, 130, 246, 0.35);
       padding: 10px 14px;
-      border-top: 1px solid rgba(66, 133, 244, 0.3);
-      display: flex;
-      justify-content: center;
       z-index: 999;
       transform: translateY(120%);
-      transition: transform 0.3s ease;
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     }}
     .sticky-bar.visible {{
       transform: translateY(0);
     }}
     .sticky-content {{
-      max-width: 480px;
-      width: 100%;
+      max-width: 580px;
+      margin: 0 auto;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
     }}
-    .sticky-price-wrap {{
+    .sticky-btn-wrap {{
+      flex: 1;
       display: flex;
       flex-direction: column;
+      align-items: center;
     }}
-    .sticky-price {{
-      font-size: 20px;
-      font-weight: 900;
-      color: var(--highlight);
-      line-height: 1;
+    .sticky-btn-sub {{
+      font-size: 9.5px;
+      color: #cbd5e1;
+      margin-top: 2px;
     }}
-    .sticky-strike {{
-      font-size: 11px;
-      color: #64748b;
-      text-decoration: line-through;
-    }}
-    .sticky-sub {{
-      font-size: 10px;
-      color: #93c5fd;
-      font-weight: 700;
-    }}
-    .sticky-cta-btn {{
-      background: linear-gradient(135deg, #0088cc 0%, #2979ff 100%);
-      color: #ffffff;
+    .sticky-half-btn {{
+      width: 100%;
       border: none;
-      padding: 12px 20px;
       border-radius: 12px;
-      font-size: 14px;
+      padding: 11px 12px;
+      font-size: 12.5px;
       font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 4px 15px rgba(0, 136, 204, 0.4);
+      text-align: center;
+      color: #ffffff;
+    }}
+    .sticky-pro {{
+      background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+      box-shadow: 0 4px 15px rgba(220, 38, 38, 0.4);
+    }}
+    .sticky-plus {{
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      box-shadow: 0 4px 15px rgba(5, 150, 105, 0.4);
     }}
 
     /* Live Buyer Toast */
     .buyer-toast {{
       position: fixed;
-      bottom: 78px;
+      bottom: 84px;
       left: 14px;
-      background: rgba(15, 23, 42, 0.92);
-      border: 1px solid rgba(0, 230, 118, 0.35);
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(16, 185, 129, 0.4);
       border-radius: 12px;
       padding: 8px 12px;
       display: flex;
       align-items: center;
       gap: 8px;
       z-index: 998;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.5);
       opacity: 0;
       transform: translateY(15px);
       transition: opacity 0.4s ease, transform 0.4s ease;
       pointer-events: none;
-      max-width: 320px;
+      max-width: 310px;
     }}
     .buyer-toast.show {{
       opacity: 1;
@@ -624,8 +785,8 @@ def render_gemini_bridge_html(
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: #00e676;
-      box-shadow: 0 0 8px #00e676;
+      background: #34d399;
+      box-shadow: 0 0 8px #34d399;
     }}
     .toast-text {{
       font-size: 11px;
@@ -638,7 +799,7 @@ def render_gemini_bridge_html(
     }}
 
     .footer {{
-      margin-top: 30px;
+      margin-top: 26px;
       text-align: center;
       font-size: 11px;
       color: #64748b;
@@ -652,8 +813,8 @@ def render_gemini_bridge_html(
     <!-- Verified Store Header -->
     <div class="brand-header">
       <div class="brand-logo-wrap">
-        <div class="brand-icon">P</div>
-        <div class="brand-name">PRIME <span>HUB</span></div>
+        <span class="brand-crown">👑</span>
+        <div class="brand-name">PRIME<span>HUB</span></div>
       </div>
       <div class="brand-verified">
         ✓ Verified Store
@@ -664,194 +825,331 @@ def render_gemini_bridge_html(
     <div style="text-align: center;">
       <div class="badge">
         <span class="pulse-dot"></span>
-        MEGA PRICE DROP &bull; LIMITED REDEEM CODES
+        FLASH SALE LIVE &bull; LIMITED REDEEM CODES
       </div>
-      <h1 class="title">GEMINI AI PRO + 5TB + ANTIGRAVITY</h1>
+      <h1 class="title">GOOGLE GEMINI AI SUBSCRIPTIONS</h1>
       <p class="subtitle">
-        18 Months Uninterrupted Access On Your Personal Email &bull; Single-Click Activation
+        Powerful Google AI at Unbeatable Prices &bull; Instant Delivery on Fresh Personal Gmail
       </p>
     </div>
 
-    <!-- Hero Poster Showcase (Full 1:1 Creative) -->
-    <div class="hero-poster-card">
-      <img src="/gemini-poster.jpg?v={cache_buster}" alt="Gemini AI Pro 18 Months VIP Offer - Prime Hub" class="hero-poster-img">
+    <!-- Hero Creative Banner Showcase -->
+    <div class="hero-banner-card">
+      <img src="/gemini-banner.jpg?v={cache_buster}" alt="Google Gemini AI at Unbeatable Prices - Prime Hub" class="hero-banner-img">
       <div class="poster-footer-bar">
-        <span>🔒 <span class="hl">100% Matching Ad Deal:</span> Instant Redeem On Personal Email &bull; ₹199 Only</span>
+        <span>✨ <span class="hl">100% Matching Ad Offer:</span> 2-Hour Hold Link Warranty &bull; 7-Day Warranty After Activation</span>
       </div>
     </div>
 
-    <!-- Primary Immediate CTA Button -->
-    <button id="cta-button-top" class="cta-btn" onclick="openTelegramBot(event)">
-      👉 Claim 18-Month Plan for ₹199
-      <span class="cta-subtext">Instant Automated Delivery via @PrimeHubUs_Bot</span>
-    </button>
+    <!-- Fresh Gmail Crucial Notice -->
+    <div class="fresh-account-alert">
+      <span class="alert-icon">⚠️</span>
+      <div class="alert-text">
+        <strong>Important Activation Requirement:</strong><br>
+        All activation links work exclusively on a <strong>FRESH / CLEAN Google (Gmail) account</strong>. (Do not use an account with existing active Google One subscriptions or family group locks).
+      </div>
+    </div>
 
-    <!-- Main Offer Card -->
-    <div class="deal-card" id="mainOffer">
-      <!-- Countdown & Scarcity -->
+    <!-- Urgency & Scarcity Wrap -->
+    <div class="urgency-wrap" id="mainUrgency">
       <div class="timer-bar">
-        <span>🔥 Promo Link Discount Ends In:</span>
+        <span>🔥 Current Promo Batch Closes In:</span>
         <span class="countdown" id="timer">14:59</span>
       </div>
+      <div class="stock-header">
+        <span>Batch Status: <strong style="color: #60a5fa;">Selling Fast ⚡</strong></span>
+        <span class="stock-highlight">🔥 Only <span id="dynamicStock">247</span> Codes Remaining</span>
+      </div>
+      <div class="stock-track">
+        <div class="stock-fill" id="stockFillBar" style="width: 76%;"></div>
+      </div>
+    </div>
 
-      <div class="stock-progress-wrap">
-        <div class="stock-header">
-          <span>Batch Status: <strong style="color: #60a5fa;">Selling Fast ⚡</strong></span>
-          <span class="stock-highlight">🔥 Only <span id="dynamicStock">289</span> Codes Remaining</span>
+    <!-- Dual Plan Cards Section -->
+    <div class="plan-section-title">
+      <span>⚡ CHOOSE YOUR GEMINI PLAN</span>
+    </div>
+
+    <div class="plans-grid">
+
+      <!-- PLAN 1: Gemini AI Pro 12 Months (₹599) -->
+      <div class="plan-card pro-plan">
+        <span class="card-top-tag tag-pro">👑 1 FULL YEAR PRO &bull; 5TB STORAGE</span>
+        <div class="plan-header">
+          <div>
+            <div class="plan-title">Gemini AI Pro</div>
+            <div class="plan-duration">12 Months Access on Fresh Gmail</div>
+          </div>
+          <div class="price-wrap">
+            <div class="price-strike">₹23,999</div>
+            <div class="price-bold price-pro">₹599</div>
+          </div>
         </div>
-        <div class="stock-track">
-          <div class="stock-fill" id="stockFillBar" style="width: 72%;"></div>
+
+        <div class="requirement-callout callout-pro">
+          <span>💳</span>
+          <span>Requires any valid Visa/Mastercard debit or credit card, or virtual card</span>
         </div>
+
+        <ul class="plan-features">
+          <li class="plan-feature-item">
+            <span class="feat-icon">☁️</span>
+            <div><strong>5 TB Google Cloud Storage</strong> (Drive + Gmail + Photos)</div>
+          </li>
+          <li class="plan-feature-item">
+            <span class="feat-icon">▶️</span>
+            <div><strong>1,000 Google Flow Credits</strong> refreshed every month</div>
+          </li>
+          <li class="plan-feature-item">
+            <span class="feat-icon">🅰️</span>
+            <div><strong>Antigravity AI Access</strong> (3.8 Flash High Model)</div>
+          </li>
+          <li class="plan-feature-item">
+            <span class="feat-icon">👥</span>
+            <div><strong>Add up to 5 Family Members</strong> at no extra cost</div>
+          </li>
+          <li class="plan-feature-item">
+            <span class="feat-icon">🔑</span>
+            <div><strong>CDK Key & USA VPN</strong> activation guide included</div>
+          </li>
+          <li class="plan-feature-item">
+            <span class="feat-icon">⏱️</span>
+            <div><strong>Redeem within 6 hours</strong> of purchase</div>
+          </li>
+          <li class="plan-feature-item">
+            <span class="feat-icon">🛡️</span>
+            <div><strong>2-Hour Hold Link Warranty</strong> + 7-Day Warranty after activation</div>
+          </li>
+        </ul>
+
+        <button class="plan-cta-btn btn-pro" onclick="openPlan(event, '12m')">
+          👉 Claim 12 Months Pro for ₹599
+          <span class="btn-subtext">Instant CDK Delivery via @PrimeHubUs_Bot</span>
+        </button>
       </div>
 
-      <!-- Price Anchor Box -->
-      <div class="price-box">
-        <div class="price-original">Original: ₹35,999 &bull; Regular Store: ₹799</div>
-        <div class="price-highlight">JUST ₹199 ONLY!</div>
-        <div class="price-tagline">⚡ One-Time Payment &bull; Direct On Personal Email &bull; No Passwords Needed</div>
+      <!-- PLAN 2: Gemini AI Plus 6 Months (₹249) -->
+      <div class="plan-card plus-plan">
+        <span class="card-top-tag tag-plus">⚡ NO CARD NEEDED &bull; INSTANT REDEEM</span>
+        <div class="plan-header">
+          <div>
+            <div class="plan-title">Gemini AI Plus</div>
+            <div class="plan-duration">6 Months Access on Fresh Gmail</div>
+          </div>
+          <div class="price-wrap">
+            <div class="price-strike">₹11,999</div>
+            <div class="price-bold price-plus">₹249</div>
+          </div>
+        </div>
+
+        <div class="requirement-callout callout-plus">
+          <span>✅</span>
+          <span>Zero Card Required &bull; 1-Click Single Activation Link</span>
+        </div>
+
+        <ul class="plan-features">
+          <li class="plan-feature-item">
+            <span class="feat-icon">🧠</span>
+            <div><strong>Access to Gemini Advanced AI Models</strong> (3.1 Pro, 3.5 Flash & 3.6 Flash)</div>
+          </li>
+          <li class="plan-feature-item">
+            <span class="feat-icon">💾</span>
+            <div><strong>400 GB Google Cloud Storage</strong></div>
+          </li>
+          <li class="plan-feature-item">
+            <span class="feat-icon">🌊</span>
+            <div><strong>250 Google Flow Credits</strong></div>
+          </li>
+          <li class="plan-feature-item">
+            <span class="feat-icon">👥</span>
+            <div><strong>Add up to 5 Family Members</strong></div>
+          </li>
+          <li class="plan-feature-item">
+            <span class="feat-icon">⚡</span>
+            <div><strong>1-Click Redeem Link</strong> &mdash; No Card, No VPN Needed!</div>
+          </li>
+          <li class="plan-feature-item">
+            <span class="feat-icon">🛡️</span>
+            <div><strong>2-Hour Hold Link Warranty</strong> + 7-Day Warranty after activation</div>
+          </li>
+        </ul>
+
+        <button class="plan-cta-btn btn-plus" onclick="openPlan(event, '6m')">
+          👉 Claim 6 Months Plus for ₹249
+          <span class="btn-subtext">No Card Needed &bull; Instant 1-Click Activation</span>
+        </button>
       </div>
 
-      <div style="font-size: 13px; font-weight: 800; color: #e2e8f0; margin-bottom: 12px; letter-spacing: 0.3px;">
-        🎁 YOUR 18-MONTH PREMIUM PACKAGE INCLUDES:
-      </div>
+    </div>
 
-      <ul class="features">
-        <li class="feature-item">
-          <span class="feature-icon">💾</span>
-          <div><strong>5TB Premium Cloud Storage:</strong> Full space for Google Drive + Gmail + Google Photos.</div>
-        </li>
-        <li class="feature-item">
-          <span class="feature-icon">🧠</span>
-          <div><strong>Gemini Advanced AI:</strong> Gemini 1.5 Pro multimodal reasoning & 2,000,000 token context.</div>
-        </li>
-        <li class="feature-item">
-          <span class="feature-icon">🍌</span>
-          <div><strong>Nano Banana Pro & Veo 3:</strong> Next-generation AI video creation & cinema image tools.</div>
-        </li>
-        <li class="feature-item">
-          <span class="feature-icon">🌊</span>
-          <div><strong>Google Flow & Whisk:</strong> 1,000 generation credits refreshed every single month.</div>
-        </li>
-        <li class="feature-item">
-          <span class="feature-icon">🚀</span>
-          <div><strong>Antigravity Access & NotebookLM:</strong> Deep Research tools, source synthesis & audio podcasts.</div>
-        </li>
-        <li class="feature-item">
-          <span class="feature-icon">💻</span>
-          <div><strong>Gemini Code Assist & CLI:</strong> Enterprise terminal CLI, deep refactoring & coding engine.</div>
-        </li>
-        <li class="feature-item">
-          <span class="feature-icon">👨‍👩‍👧‍👦</span>
-          <div><strong>Add Up to 5 Family Members:</strong> Share your 5TB plan with loved ones at zero extra cost.</div>
-        </li>
-        <li class="feature-item">
-          <span class="feature-icon">🛡️</span>
-          <div><strong>1-Month Replacement Warranty:</strong> Full 1-month replacement guarantee & 24/7 dedicated support.</div>
-        </li>
-      </ul>
-
-      <!-- 4 Simple Steps -->
-      <div class="steps-card">
-        <div style="font-size: 13px; font-weight: 800; color: #f59e0b; margin-bottom: 10px;">⚡ 4 Simple Activation Steps:</div>
-        <div class="step-line">
-          <span class="step-num">1</span>
-          <span>Tap <strong>"Claim on Telegram"</strong> to launch @PrimeHubUs_Bot</span>
+    <!-- Warranties & Delivery Box -->
+    <div class="warranties-card">
+      <div class="warranty-grid">
+        <div class="warranty-box">
+          <span>🔒 2-Hour</span>
+          Hold Link Warranty
         </div>
-        <div class="step-line">
-          <span class="step-num">2</span>
-          <span>Select 18-Month Plan & complete instant UPI payment (₹199)</span>
+        <div class="warranty-box">
+          <span>📅 7 Days</span>
+          Warranty After Setup
         </div>
-        <div class="step-line">
-          <span class="step-num">3</span>
-          <span>Bot sends your official Google Redeem Code link automatically</span>
-        </div>
-        <div class="step-line">
-          <span class="step-num">4</span>
-          <span>Open link in Chrome, select your personal Gmail & click <strong>"Activate Plan"</strong> &mdash; Done!</span>
+        <div class="warranty-box">
+          <span>⚡ 60s</span>
+          Instant Bot Delivery
         </div>
       </div>
+    </div>
 
-      <button id="cta-button" class="cta-btn" onclick="openTelegramBot(event)">
-        👉 Click Here to Open Bot & Claim (₹199)
-        <span class="cta-subtext">Instant Auto-Delivery &bull; UPI / Crypto / Binance Accepted</span>
-      </button>
+    <!-- Step-by-Step Activation Guide Section -->
+    <div class="section-title">📖 Step-by-Step Activation Guide</div>
+    <div class="guide-tabs">
+      <div class="guide-tab-btn active" id="tabBtn6m" onclick="switchGuide('6m')">
+        Gemini 6M (No Card)
+      </div>
+      <div class="guide-tab-btn" id="tabBtn12m" onclick="switchGuide('12m')">
+        Gemini 12M Pro (CDK)
+      </div>
+    </div>
 
-      <div class="guarantees">
-        <div class="guarantee-item">⚡ 1-Click Redeem</div>
-        <div class="guarantee-item">🛡️ 1-Month Warranty</div>
-        <div class="guarantee-item">🔒 100% Private Email</div>
+    <!-- Panel 6M -->
+    <div class="guide-panel active" id="panel6m">
+      <div class="step-line">
+        <span class="step-num">1</span>
+        <span>Tap <strong>Claim 6 Months (₹249)</strong> to open @PrimeHubUs_Bot on Telegram and pay via UPI or Crypto.</span>
+      </div>
+      <div class="step-line">
+        <span class="step-num">2</span>
+        <span>Receive your official Google Single-Click Redeem Link instantly.</span>
+      </div>
+      <div class="step-line">
+        <span class="step-num">3</span>
+        <span>Open Chrome on phone or PC logged into your <strong>fresh Google (Gmail) account</strong>.</span>
+      </div>
+      <div class="step-line">
+        <span class="step-num">4</span>
+        <span>Paste the link into Chrome and click <strong>"Activate Plan"</strong> &mdash; Done in 10 seconds (Zero card needed)!</span>
+      </div>
+    </div>
+
+    <!-- Panel 12M Pro -->
+    <div class="guide-panel" id="panel12m">
+      <div class="step-line">
+        <span class="step-num">1</span>
+        <span>Tap <strong>Claim 12 Months (₹599)</strong> on Telegram and get your CDK Access Key from the bot.</span>
+      </div>
+      <div class="step-line">
+        <span class="step-num">2</span>
+        <span>Connect to any <strong>USA VPN</strong> (e.g. ProtonVPN or Urban VPN) on your browser.</span>
+      </div>
+      <div class="step-line">
+        <span class="step-num">3</span>
+        <span>Open <code>gemini.google/students/</code>, sign into your <strong>fresh Gmail</strong>, and click "Claim Student Offer".</span>
+      </div>
+      <div class="step-line">
+        <span class="step-num">4</span>
+        <span>Copy the full <strong>SheerID verification URL</strong> from your browser's address bar.</span>
+      </div>
+      <div class="step-line">
+        <span class="step-num">5</span>
+        <span>Go to <code>geminipass.si</code>, paste your CDK Key & SheerID URL, and click <strong>"Start Verification"</strong>.</span>
+      </div>
+      <div class="step-line">
+        <span class="step-num">6</span>
+        <span>Once approved, click "Open Student Offer Claim Link".</span>
+      </div>
+      <div class="step-line">
+        <span class="step-num">7</span>
+        <span>Add any valid Visa/Mastercard debit or credit card, or virtual card, and confirm your subscription &mdash; Done!</span>
       </div>
     </div>
 
     <!-- Comparison Table -->
-    <div class="section-title">📊 Why Choose Our Exclusive ₹199 Deal?</div>
+    <div class="section-title">📊 Plan Comparison</div>
     <table class="comp-table">
       <thead>
         <tr>
-          <th>Plan Feature</th>
+          <th>Feature</th>
           <th>Official Google</th>
-          <th>Prime Hub VIP</th>
+          <th>Gemini Plus (6M)</th>
+          <th>Gemini Pro (12M)</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <td><strong>Cost (18 Months)</strong></td>
-          <td class="loser">₹35,999</td>
-          <td class="winner">₹199 (Save 99%)</td>
+          <td><strong>Price</strong></td>
+          <td class="loser">₹23,999/yr</td>
+          <td class="winner-plus">₹249 (6 Months)</td>
+          <td class="winner-pro">₹599 (1 Year)</td>
         </tr>
         <tr>
-          <td><strong>Cloud Storage</strong></td>
+          <td><strong>Card Requirement</strong></td>
+          <td class="loser">Required</td>
+          <td class="winner-plus">❌ NO CARD NEEDED</td>
+          <td class="winner-pro">Any Visa/Mastercard/Virtual</td>
+        </tr>
+        <tr>
+          <td><strong>Storage</strong></td>
           <td class="loser">2 TB</td>
-          <td class="winner">5 TB Storage</td>
+          <td class="winner-plus">400 GB Storage</td>
+          <td class="winner-pro">5 TB Cloud Storage</td>
         </tr>
         <tr>
-          <td><strong>Activation</strong></td>
-          <td class="loser">Auto-Debit Credit Card</td>
-          <td class="winner">Single Click on Email</td>
+          <td><strong>AI Models</strong></td>
+          <td class="loser">Standard</td>
+          <td class="winner-plus">Gemini 3.1, 3.5, 3.6</td>
+          <td class="winner-pro">Gemini Advanced + Antigravity</td>
         </tr>
         <tr>
-          <td><strong>Family Sharing / Access</strong></td>
-          <td class="loser">Individual Only</td>
-          <td class="winner">Individual + Add 5 Family Members</td>
+          <td><strong>Flow Credits</strong></td>
+          <td class="loser">Limited</td>
+          <td class="winner-plus">250 / Month</td>
+          <td class="winner-pro">1,000 / Month</td>
         </tr>
         <tr>
-          <td><strong>Warranty & Support</strong></td>
-          <td class="loser">Standard FAQ</td>
-          <td class="winner">1-Month Full Warranty</td>
+          <td><strong>Family Slots</strong></td>
+          <td class="loser">Individual</td>
+          <td class="winner-plus">Add up to 5 Members</td>
+          <td class="winner-pro">Add up to 5 Members</td>
+        </tr>
+        <tr>
+          <td><strong>Warranty</strong></td>
+          <td class="loser">Standard</td>
+          <td class="winner-plus">7-Day Warranty</td>
+          <td class="winner-pro">7-Day Warranty</td>
         </tr>
       </tbody>
     </table>
 
     <!-- Verified Customer Reviews -->
-    <div class="section-title">💬 Verified Customer Feedback</div>
+    <div class="section-title">💬 Customer Reviews</div>
     
     <div class="reviews-card">
       <div class="review-header">
-        <span class="reviewer">Rohit S. • Data Scientist</span>
+        <span class="reviewer">Vikas M. &bull; Developer (Bangalore)</span>
         <span class="stars">★★★★★</span>
       </div>
       <p class="review-text">
-        "Activated directly on my own Google email in 15 seconds. 5TB Google Drive storage plus Gemini Advanced for ₹199 is an unbeatable deal."
+        "Took the 12-month Pro plan for ₹599. Connected to USA VPN, pasted the CDK key on geminipass, added my virtual debit card and activated 5TB Google Drive in under 5 minutes. Best ₹599 deal ever."
       </p>
     </div>
 
     <div class="reviews-card">
       <div class="review-header">
-        <span class="reviewer">Ananya P. • Content Creator</span>
+        <span class="reviewer">Pooja K. &bull; Content Creator (Delhi)</span>
         <span class="stars">★★★★★</span>
       </div>
       <p class="review-text">
-        "Paid via UPI and received the redeem link immediately from the bot. No shared passwords, 100% private."
+        "I didn't want to use any card, so the ₹249 6-Month plan with zero card requirement was a lifesaver. Clicked the bot link, activated in Chrome on my fresh Gmail in 10 seconds!"
       </p>
     </div>
 
     <div class="reviews-card">
       <div class="review-header">
-        <span class="reviewer">Karan V. • Full-Stack Developer</span>
+        <span class="reviewer">Aditya R. &bull; Engineering Student (Pune)</span>
         <span class="stars">★★★★★</span>
       </div>
       <p class="review-text">
-        "The 2M context and Gemini Code Assist are a lifesaver. Plus 5TB Drive for all my client backups."
+        "Gemini 3.5 Flash and 1,000 Flow credits are amazing. Delivery from @PrimeHubUs_Bot was automatic within 30 seconds."
       </p>
     </div>
 
@@ -860,31 +1158,41 @@ def render_gemini_bridge_html(
 
     <div class="faq-item" onclick="toggleFaq(this)">
       <div class="faq-q">
-        <span>Is this activated on my own email or a shared login?</span>
+        <span>Why is a fresh Google (Gmail) account required?</span>
         <span class="faq-toggle">+</span>
       </div>
       <div class="faq-a">
-        It is activated directly on YOUR personal Google email account. You receive an official Google Redeem Code link, open it in Chrome, and activate it yourself. No passwords, no credentials, and no shared logins.
+        Google promotional offers cannot stack on email accounts that already have an ongoing active Google One subscription or family group locks. Creating a fresh, clean Gmail account ensures 100% instant successful activation with zero errors.
       </div>
     </div>
 
     <div class="faq-item" onclick="toggleFaq(this)">
       <div class="faq-q">
-        <span>Do I need to share my Google password?</span>
+        <span>What card is required for the 12-Month Pro plan?</span>
         <span class="faq-toggle">+</span>
       </div>
       <div class="faq-a">
-        Never! We strictly maintain a Zero-Password Policy. You activate the subscription yourself on Google's official page with a single click.
+        The 12-Month plan requires any valid Visa or Mastercard debit or credit card, or virtual card. Google uses this to set up your subscription verification. (If you don't have a card, choose our 6-Month Plan which requires NO card at all!).
       </div>
     </div>
 
     <div class="faq-item" onclick="toggleFaq(this)">
       <div class="faq-q">
-        <span>What is your replacement warranty?</span>
+        <span>Does the 6-Month Plus plan need any card or VPN?</span>
         <span class="faq-toggle">+</span>
       </div>
       <div class="faq-a">
-        We provide a 1-Month Full Replacement Warranty. If you face any issues within 30 days of purchase, our 24/7 Telegram support team will resolve it or provide a replacement link immediately.
+        No! The 6-Month plan is a single-click redeem link. You do NOT need any credit/debit card, and you do NOT need any VPN.
+      </div>
+    </div>
+
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">
+        <span>What is your warranty policy?</span>
+        <span class="faq-toggle">+</span>
+      </div>
+      <div class="faq-a">
+        We provide a 2-Hour Hold Link Warranty (guaranteeing your link is 100% fresh and unredeemed upon delivery) plus a 7-Day Warranty After Activation with dedicated Telegram support.
       </div>
     </div>
 
@@ -894,17 +1202,7 @@ def render_gemini_bridge_html(
         <span class="faq-toggle">+</span>
       </div>
       <div class="faq-a">
-        Our bot supports instant automated verification for UPI (PhonePe, Google Pay, Paytm, BHIM, QR scan), Binance Pay, USDT (BEP20 / TRC20), and Store Wallet balance.
-      </div>
-    </div>
-
-    <div class="faq-item" onclick="toggleFaq(this)">
-      <div class="faq-q">
-        <span>How long does delivery take?</span>
-        <span class="faq-toggle">+</span>
-      </div>
-      <div class="faq-a">
-        Delivery is 100% automated by our Telegram bot (@PrimeHubUs_Bot). As soon as your UPI or Crypto payment is verified, your redeem link is delivered within 30 to 60 seconds.
+        Our bot supports instant auto-verification for UPI (PhonePe, Google Pay, Paytm, BHIM, QR scan), Binance Pay, USDT (BEP20 / TRC20), and Store Wallet balance.
       </div>
     </div>
 
@@ -916,19 +1214,21 @@ def render_gemini_bridge_html(
 
   </div>
 
-  <!-- Sticky Bottom Bar on Mobile -->
+  <!-- Sticky Bottom Dual Bar on Mobile -->
   <div class="sticky-bar" id="stickyBar">
     <div class="sticky-content">
-      <div class="sticky-price-wrap">
-        <div>
-          <span class="sticky-price">₹199</span>
-          <span class="sticky-strike">₹35,999</span>
-        </div>
-        <span class="sticky-sub">18M &bull; 5TB on Your Email</span>
+      <div class="sticky-btn-wrap">
+        <button class="sticky-half-btn sticky-plus" onclick="openPlan(event, '6m')">
+          6M Plus &bull; ₹249
+        </button>
+        <span class="sticky-btn-sub">No Card Needed</span>
       </div>
-      <button class="sticky-cta-btn" onclick="openTelegramBot(event)">
-        Claim on Telegram ⚡
-      </button>
+      <div class="sticky-btn-wrap">
+        <button class="sticky-half-btn sticky-pro" onclick="openPlan(event, '12m')">
+          12M Pro &bull; ₹599
+        </button>
+        <span class="sticky-btn-sub">5TB Storage + CDK</span>
+      </div>
     </div>
   </div>
 
@@ -937,25 +1237,11 @@ def render_gemini_bridge_html(
     <div class="toast-dot"></div>
     <div class="toast-text">
       <strong id="toastName">Rahul S. from Bangalore</strong><br>
-      <span>Activated 18M Gemini + 5TB &bull; <span class="toast-time" id="toastTime">2m ago</span></span>
+      <span>Activated Gemini Pro 12M &bull; <span class="toast-time" id="toastTime">2m ago</span></span>
     </div>
   </div>
 
   <script>
-    // Dynamic random stock counter: always 150+ codes remaining (e.g. 165 to 295)
-    (function() {{
-      const minCodes = 165;
-      const maxCodes = 295;
-      const randomCodes = Math.floor(Math.random() * (maxCodes - minCodes + 1)) + minCodes;
-      const stockEl = document.getElementById('dynamicStock');
-      const barEl = document.getElementById('stockFillBar');
-      if (stockEl) stockEl.textContent = randomCodes;
-      if (barEl) {{
-        const pct = Math.min(88, Math.max(50, Math.round(((500 - randomCodes) / 500) * 100)));
-        barEl.style.width = pct + '%';
-      }}
-    }})();
-
     // 15-minute countdown urgency timer
     let minutes = 14;
     let seconds = 59;
@@ -977,6 +1263,39 @@ def render_gemini_bridge_html(
       if (el) el.textContent = minStr + ':' + secStr;
     }}, 1000);
 
+    // Dynamic random stock counter: always 150+ codes remaining (e.g. 175 to 295)
+    (function() {{
+      const minCodes = 175;
+      const maxCodes = 295;
+      const randomCodes = Math.floor(Math.random() * (maxCodes - minCodes + 1)) + minCodes;
+      const stockEl = document.getElementById('dynamicStock');
+      const barEl = document.getElementById('stockFillBar');
+      if (stockEl) stockEl.textContent = randomCodes;
+      if (barEl) {{
+        const pct = Math.min(88, Math.max(50, Math.round(((500 - randomCodes) / 500) * 100)));
+        barEl.style.width = pct + '%';
+      }}
+    }})();
+
+    // Guide Tab Switching
+    function switchGuide(type) {{
+      const btn6m = document.getElementById('tabBtn6m');
+      const btn12m = document.getElementById('tabBtn12m');
+      const p6m = document.getElementById('panel6m');
+      const p12m = document.getElementById('panel12m');
+      if (type === '6m') {{
+        btn6m.classList.add('active');
+        btn12m.classList.remove('active');
+        p6m.classList.add('active');
+        p12m.classList.remove('active');
+      }} else {{
+        btn12m.classList.add('active');
+        btn6m.classList.remove('active');
+        p12m.classList.add('active');
+        p6m.classList.remove('active');
+      }}
+    }}
+
     // FAQ Accordion toggle
     function toggleFaq(el) {{
       el.classList.toggle('active');
@@ -984,11 +1303,11 @@ def render_gemini_bridge_html(
 
     // Sticky Bottom Bar scroll listener
     const stickyBar = document.getElementById('stickyBar');
-    const mainOffer = document.getElementById('mainOffer');
+    const mainUrgency = document.getElementById('mainUrgency');
     window.addEventListener('scroll', function() {{
-      if (mainOffer) {{
-        const rect = mainOffer.getBoundingClientRect();
-        if (rect.bottom < 100) {{
+      if (mainUrgency) {{
+        const rect = mainUrgency.getBoundingClientRect();
+        if (rect.bottom < 50) {{
           stickyBar.classList.add('visible');
         }} else {{
           stickyBar.classList.remove('visible');
@@ -998,13 +1317,13 @@ def render_gemini_bridge_html(
 
     // Live Social Proof Notification Popups
     const buyers = [
-      {{ name: "Rahul S. from Bangalore", time: "2m ago" }},
-      {{ name: "Priya M. from Mumbai", time: "4m ago" }},
-      {{ name: "Vikram R. from Delhi NCR", time: "7m ago" }},
-      {{ name: "Ananya K. from Hyderabad", time: "9m ago" }},
-      {{ name: "Sameer T. from Pune", time: "11m ago" }},
-      {{ name: "Aditya P. from Chennai", time: "14m ago" }},
-      {{ name: "Kavita D. from Kolkata", time: "18m ago" }}
+      {{ name: "Rahul S. from Bangalore", plan: "Gemini Pro 12M", time: "2m ago" }},
+      {{ name: "Priya M. from Mumbai", plan: "Gemini Plus 6M", time: "4m ago" }},
+      {{ name: "Vikram R. from Delhi NCR", plan: "Gemini Pro 12M", time: "6m ago" }},
+      {{ name: "Ananya K. from Hyderabad", plan: "Gemini Plus 6M", time: "8m ago" }},
+      {{ name: "Sameer T. from Pune", plan: "Gemini Pro 12M", time: "11m ago" }},
+      {{ name: "Aditya P. from Chennai", plan: "Gemini Plus 6M", time: "14m ago" }},
+      {{ name: "Kavita D. from Kolkata", plan: "Gemini Pro 12M", time: "17m ago" }}
     ];
     let toastIndex = 0;
     const toast = document.getElementById('buyerToast');
@@ -1014,8 +1333,7 @@ def render_gemini_bridge_html(
     function showNextToast() {{
       if (!toast) return;
       const b = buyers[toastIndex % buyers.length];
-      toastName.textContent = b.name;
-      toastTime.textContent = b.time;
+      toastName.innerHTML = b.name + "<br><span>Activated " + b.plan + " &bull; <span class='toast-time'>" + b.time + "</span></span>";
       toast.classList.add('show');
 
       setTimeout(function() {{
@@ -1029,30 +1347,33 @@ def render_gemini_bridge_html(
       setInterval(showNextToast, 9000);
     }}, 2500);
 
-    // Telegram Bot Deep-Link Redirector with Pixel Tracking
-    function openTelegramBot(e) {{
+    // Plan Redirect Handler with Meta Pixel Tracking
+    function openPlan(e, planType) {{
       if (e && e.preventDefault) e.preventDefault();
+
+      const is12m = planType === '12m';
+      const planName = is12m ? 'Gemini AI Pro 12 Months (5TB)' : 'Gemini AI Plus 6 Months (No Card)';
+      const planPrice = is12m ? 599.00 : 249.00;
+      const deepLink = is12m ? "{deep_link_12m}" : "{deep_link_6m}";
+      const webFallback = is12m ? "{web_fallback_12m}" : "{web_fallback_6m}";
 
       try {{
         if (typeof fbq === 'function') {{
           fbq('track', 'Lead', {{
-            content_name: 'Gemini AI Pro 18 Months + 5TB',
+            content_name: planName,
             content_category: 'AI Subscription',
-            value: 199.00,
+            value: planPrice,
             currency: 'INR'
           }});
           fbq('track', 'InitiateCheckout', {{
-            content_name: 'Gemini AI Pro 18 Months + 5TB',
-            value: 199.00,
+            content_name: planName,
+            value: planPrice,
             currency: 'INR'
           }});
         }}
       }} catch(err) {{
         console.warn('Pixel track error', err);
       }}
-
-      const deepLink = "{deep_link}";
-      const webFallback = "{web_fallback}";
 
       let fallbackTimer = setTimeout(function() {{
         window.location.href = webFallback;

@@ -234,7 +234,9 @@ def create_app(bot: Bot) -> web.Application:
     async def hero_image_handler(request: web.Request) -> web.Response:
         import os
         static_dir = os.path.join(os.path.dirname(__file__), "static")
-        image_path = os.path.join(static_dir, "gemini_poster.jpg")
+        image_path = os.path.join(static_dir, "gemini_banner.jpg")
+        if not os.path.exists(image_path):
+            image_path = os.path.join(static_dir, "gemini_poster.jpg")
         if not os.path.exists(image_path):
             image_path = os.path.join(static_dir, "gemini_model.jpg")
         if os.path.exists(image_path):
@@ -251,10 +253,12 @@ def create_app(bot: Bot) -> web.Application:
             return await phonepe_webhook(request)
         if any(k in request.query for k in ("utm_source", "utm_campaign", "gemini", "start")):
             return await gemini_landing_handler(request)
-        return web.Response(text="PrimeHub Premium Store is running. Visit /gemini18 for Meta ad landing page.")
+        return web.Response(text="PrimeHub Premium Store is running. Visit /gemini for Meta ad landing page.")
 
+    app.router.add_get("/gemini-banner.jpg", hero_image_handler)
     app.router.add_get("/gemini-poster.jpg", hero_image_handler)
     app.router.add_get("/gemini-hero.jpg", hero_image_handler)
+    app.router.add_get("/static/gemini_banner.jpg", hero_image_handler)
     app.router.add_get("/static/gemini_poster.jpg", hero_image_handler)
     app.router.add_get("/static/gemini_model.jpg", hero_image_handler)
     app.router.add_get("/gemini18", gemini_landing_handler)

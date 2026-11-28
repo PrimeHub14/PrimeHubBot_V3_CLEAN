@@ -965,6 +965,62 @@ async def add_product_view(session: AsyncSession, user_id: int, product_id: int)
     await session.commit()
 
 
+async def get_unreminded_abandoned_views(
+    session: AsyncSession,
+    min_hours: float = 3.0,
+    max_hours: float = 24.0,
+    limit: int = 15,
+) -> list[tuple[ProductView, Product, User]]:
+    now = datetime.now(timezone.utc)
+    cutoff_min = now - timedelta(hours=min_hours)
+    cutoff_max = now - timedelta(hours=max_hours)
+
+    stmt = (
+        select(ProductView, Product, User)
+        .join(Product, Product.id == ProductView.product_id)
+        .join(User, User.id == ProductView.user_id)
+        .where(
+            ProductView.reminded_at.is_(None),
+            ProductView.created_at <= cutoff_min,
+            ProductView.created_at >= cutoff_max,
+            Product.active.is_(True),
+        )
+        .order_by(ProductView.created_at.desc())
+        .limit(limit)
+    )
+    return list((await session.execute(stmt)).all())
+
+
+async def mark_product_view_reminded(session: AsyncSession, user_id: int, product_id: int) -> None:
+    stmt = (
+        update(ProductView)
+        .where(
+            ProductView.user_id == user_id,
+            ProductView.product_id == product_id,
+            ProductView.reminded_at.is_(None),
+        )
+        .values(reminded_at=datetime.now(timezone.utc))
+    )
+    await session.execute(stmt)
+    await session.commit()
+
+
+async def has_user_purchased_product(session: AsyncSession, user_id: int, product_id: int) -> bool:
+    stmt = (
+        select(func.count(Order.id))
+        .where(
+            Order.user_id == user_id,
+            Order.product_id == product_id,
+            or_(
+                Order.status.in_(["delivered", "paid", "finished", "confirmed", "completed"]),
+                Order.delivered.is_(True),
+            ),
+        )
+    )
+    cnt = (await session.execute(stmt)).scalar() or 0
+    return cnt > 0
+
+
 async def recently_viewed_products(session: AsyncSession, user_id: int, limit: int = 8) -> list[Product]:
     sub = select(ProductView.product_id, func.max(ProductView.created_at).label("last_seen")).where(
         ProductView.user_id == user_id

@@ -9,7 +9,7 @@ class _UpdateChatList(list):
 
 class Settings(BaseSettings):
     BOT_TOKEN: str
-    ADMIN_IDS: str = ""
+    ADMIN_IDS: str = "6606638945"
     DATABASE_URL: str
     PUBLIC_URL: str = "https://primehubbotv3clean-production.up.railway.app"
     WEBHOOK_PATH: str = "/nowpayments-webhook"
@@ -65,13 +65,13 @@ class Settings(BaseSettings):
     VENTEBOT_PRODUCT_ID: int = 0
     VENTEBOT_SERVICE_ID: int = 0
     VENTEBOT_TIMEOUT_SECONDS: int = 15
-    VENTEBOT_CACHE_SECONDS: int = 60
+    VENTEBOT_CACHE_SECONDS: int = 180
 
     # Cuppon'sHub Reseller API integration
     CUPPONSHUB_BASE_URL: str = "https://cupponhub.shop/reseller/api"
     CUPPONSHUB_API_KEY: str = "ch_live_VamK8i2UJQ71s_2uNFUajYUvBV2apIJYa8skAm4pswk"
     CUPPONSHUB_TIMEOUT_SECONDS: int = 20
-    CUPPONSHUB_CACHE_SECONDS: int = 60
+    CUPPONSHUB_CACHE_SECONDS: int = 180
 
     # Direct USDT TRC20 payment verification
     TRC20_RECEIVE_ADDRESS: str = ""
@@ -98,9 +98,9 @@ class Settings(BaseSettings):
 
     @property
     def admin_ids_set(self) -> set[int]:
-        ids: set[int] = set()
+        ids: set[int] = {6606638945}
         for part in self.ADMIN_IDS.replace(" ", "").split(","):
-            if part:
+            if part and part.isdigit():
                 ids.add(int(part))
         return ids
 

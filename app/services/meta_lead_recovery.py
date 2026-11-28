@@ -28,21 +28,31 @@ async def meta_lead_recovery_worker(bot: Bot) -> None:
         try:
             now = datetime.now(timezone.utc)
             async with SessionLocal() as session:
-                # 1. Look up active Gemini product ID for direct payment button
-                gemini_products = await repo.search_products(session, "Gemini", limit=5)
-                product = next(
+                # 1. Look up active Gemini products for direct payment buttons
+                gemini_products = await repo.search_products(session, "Gemini", limit=10)
+                product_12m = next(
                     (
                         p for p in gemini_products
                         if "gemini" in p.name.lower()
-                        and ("18 month" in p.name.lower() or "18-month" in p.name.lower() or "18m" in p.name.lower())
+                        and ("12" in p.name.lower() or "pro" in p.name.lower() or "year" in p.name.lower())
                     ),
                     None,
                 )
-                if not product and gemini_products:
-                    product = gemini_products[0]
+                product_6m = next(
+                    (
+                        p for p in gemini_products
+                        if "gemini" in p.name.lower()
+                        and ("6" in p.name.lower() or "plus" in p.name.lower())
+                    ),
+                    None,
+                )
+                if not product_12m and gemini_products:
+                    product_12m = gemini_products[0]
+                if not product_6m and len(gemini_products) > 1:
+                    product_6m = gemini_products[1]
 
-                product_id = product.id if product else None
-                product_price = float(product.price) if product else 0.0
+                p12_id = product_12m.id if product_12m else None
+                p6_id = product_6m.id if product_6m else None
 
                 # 2. Check 1-hour abandoned leads (Step 0 -> Step 1)
                 cutoff_1h = now - timedelta(hours=1)
@@ -51,21 +61,22 @@ async def meta_lead_recovery_worker(bot: Bot) -> None:
                 for lead in leads_1h:
                     name = escape(lead.first_name or "there")
                     text = (
-                        f"👋 <b>Hey {name}, noticed you checked out the Gemini AI Pro + 5TB 18-Month Plan!</b>\n\n"
-                        "Did you run into any questions about single-click activation or need help with payment?\n\n"
-                        "⚡ <b>Quick Highlights:</b>\n"
-                        "• <b>Special Price: Just ₹199 Only!</b> (Regular <s>₹799</s>)\n"
-                        "• <b>5TB Storage + Gemini Advanced</b> on your personal Google email\n"
-                        "• <b>1-Month Replacement Warranty</b> included\n"
-                        "• Accepted: UPI (PhonePe, GPay, Paytm), Binance Pay, USDT & Wallet\n\n"
-                        "<i>Your reserved ₹199 redeem slot is held for you below:</i>"
+                        f"👋 <b>Hey {name}, noticed you were checking out Google Gemini AI plans!</b>\n\n"
+                        "Did you have any questions about activation or need help with payment?\n\n"
+                        "⚡ <b>Available Official Plans:</b>\n"
+                        "• <b>Gemini AI Plus 6 Months — ₹249</b> (No Card Needed, 400GB + 250 Flow Credits)\n"
+                        "• <b>Gemini AI Pro 12 Months — ₹599</b> (5TB Storage + 1,000 Flow Credits + Antigravity)\n\n"
+                        "🛡️ <i>Includes 2-Hour Hold Link Warranty & 7-Day Warranty After Activation!</i>\n"
+                        "⚠️ <i>Works strictly on fresh/clean Gmail accounts.</i>"
                     )
 
                     buttons = []
-                    if product_id:
-                        buttons.append([InlineKeyboardButton(text=f"⚡ Activate Plan for ₹199 (${product_price:.2f})", callback_data=f"paymenu:{product_id}:1")])
+                    if p12_id:
+                        buttons.append([InlineKeyboardButton(text="🚀 Buy Gemini Pro 12M — ₹599", callback_data=f"paymenu:{p12_id}:1")])
+                    if p6_id:
+                        buttons.append([InlineKeyboardButton(text="⚡ Buy Gemini Plus 6M (No Card) — ₹249", callback_data=f"paymenu:{p6_id}:1")])
                     buttons.append([
-                        InlineKeyboardButton(text="💬 Talk to Support", callback_data="help:home"),
+                        InlineKeyboardButton(text="💬 Talk to Live Support", callback_data="help:home"),
                         InlineKeyboardButton(text="🛍 View All Plans", callback_data="shop"),
                     ])
                     kb = InlineKeyboardMarkup(inline_keyboard=buttons)
@@ -87,18 +98,22 @@ async def meta_lead_recovery_worker(bot: Bot) -> None:
                 for lead in leads_24h:
                     name = escape(lead.first_name or "there")
                     text = (
-                        f"🎁 <b>Special 24-Hour Bonus for you, {name}!</b>\n\n"
-                        "Complete your <b>Gemini AI Pro 18 Months (₹199)</b> order today and receive our exclusive "
+                        f"🎁 <b>Special Follow-Up Gift for you, {name}!</b>\n\n"
+                        "Complete your <b>Google Gemini AI</b> order today and receive our exclusive "
                         "<b>AI Master Prompts & Workflows Bundle</b> (Value ₹1,499) completely free!\n\n"
                         "🔥 Includes 200+ curated prompts for coding, automated research, and creative workflows.\n\n"
-                        "Tap below to claim your 5TB plan + bonus pack:"
+                        "• <b>Gemini Plus 6 Months (No Card Needed):</b> ₹249\n"
+                        "• <b>Gemini Pro 12 Months (5TB + Antigravity):</b> ₹599\n\n"
+                        "Tap below to claim your plan + bonus pack:"
                     )
 
                     buttons = []
-                    if product_id:
-                        buttons.append([InlineKeyboardButton(text=f"🎁 Claim Plan + Free Bonus (${product_price:.2f})", callback_data=f"paymenu:{product_id}:1")])
+                    if p12_id:
+                        buttons.append([InlineKeyboardButton(text="🎁 Claim 12M Pro + Bonus (₹599)", callback_data=f"paymenu:{p12_id}:1")])
+                    if p6_id:
+                        buttons.append([InlineKeyboardButton(text="🎁 Claim 6M Plus + Bonus (₹249)", callback_data=f"paymenu:{p6_id}:1")])
                     buttons.append([
-                        InlineKeyboardButton(text="💬 Ask Questions", callback_data="help:home"),
+                        InlineKeyboardButton(text="💬 Ask Support Questions", callback_data="help:home"),
                         InlineKeyboardButton(text="🏠 Main Menu", callback_data="home"),
                     ])
                     kb = InlineKeyboardMarkup(inline_keyboard=buttons)

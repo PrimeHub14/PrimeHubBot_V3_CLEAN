@@ -34,6 +34,7 @@ from app.services.binance_monitor import monitor_loop as binance_monitor_loop
 from app.handlers.enterprise import scheduled_broadcast_worker
 from app.services.meta_lead_recovery import meta_lead_recovery_worker
 from app.services.restock_monitor import supplier_restock_monitor_loop
+from app.services.abandoned_view_reminder import abandoned_view_reminder_worker
 
 logging.basicConfig(level=logging.INFO)
 
@@ -108,6 +109,21 @@ async def start_bot() -> None:
     broadcast_task = asyncio.create_task(scheduled_broadcast_worker(bot))
     meta_recovery_task = asyncio.create_task(meta_lead_recovery_worker(bot))
     restock_task = asyncio.create_task(supplier_restock_monitor_loop(bot))
+    abandoned_view_task = asyncio.create_task(abandoned_view_reminder_worker(bot))
+
+    async def _startup_autolink():
+        await asyncio.sleep(15)
+        try:
+            from app.handlers.admin import perform_autolink
+            from app.db.session import SessionLocal
+            async with SessionLocal() as session:
+                cnt, _ = await perform_autolink(session)
+                if cnt > 0:
+                    logging.info(f"Startup autolink successfully connected {cnt} products to live supplier stock.")
+        except Exception as exc:
+            logging.warning(f"Startup autolink encountered warning: {exc}")
+
+    autolink_task = asyncio.create_task(_startup_autolink())
 
     try:
         await dp.start_polling(bot)
@@ -119,6 +135,8 @@ async def start_bot() -> None:
         broadcast_task.cancel()
         meta_recovery_task.cancel()
         restock_task.cancel()
+        abandoned_view_task.cancel()
+        autolink_task.cancel()
         await asyncio.gather(
             expiry_task,
             trc20_task,
@@ -127,6 +145,8 @@ async def start_bot() -> None:
             broadcast_task,
             meta_recovery_task,
             restock_task,
+            abandoned_view_task,
+            autolink_task,
             return_exceptions=True,
         )
 
