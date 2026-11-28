@@ -1,6 +1,9 @@
+import logging
 import re
 from aiohttp import web
 from aiogram import Bot
+
+logger = logging.getLogger(__name__)
 from sqlalchemy.orm import selectinload
 from sqlalchemy import select
 

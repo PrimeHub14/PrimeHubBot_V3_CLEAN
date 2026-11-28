@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import logging
 from html import escape
+
+logger = logging.getLogger(__name__)
 from aiogram import F, Router
 from aiogram.filters import CommandStart, Command
 from aiogram.fsm.context import FSMContext
