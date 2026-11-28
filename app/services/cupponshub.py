@@ -138,6 +138,7 @@ class CupponsHubClient:
                     self._cache_time = time.time()
                     self._update_stock_map()
             except Exception as exc:
+                self._cache_time = time.time()  # Cache failure to prevent hammering
                 logger.warning(f"Failed to fetch Cuppon'sHub products ({exc}), using cached snapshot if available.")
                 if not self._cached_products:
                     return []

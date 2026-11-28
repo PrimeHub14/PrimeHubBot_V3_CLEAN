@@ -55,12 +55,12 @@ async def product_stock_map(session, products) -> dict[int, int]:
     if not products:
         return result
 
-    # 1. Fetch live stock maps from all configured suppliers in parallel via asyncio.gather
+    # 1. Fetch live stock maps from all configured suppliers in parallel with 3.5s hard timeouts
     async def _fetch_vente() -> dict[int, int]:
         try:
             from app.services.ventebot import ventebot_client
             if ventebot_client.is_configured():
-                return await ventebot_client.get_all_stock_map()
+                return await asyncio.wait_for(ventebot_client.get_all_stock_map(), timeout=3.5)
         except Exception as exc:
             logger.warning(f"Error fetching VenteBot stock map: {exc}")
         return {}
@@ -69,7 +69,7 @@ async def product_stock_map(session, products) -> dict[int, int]:
         try:
             from app.services.cupponshub import cupponshub_client
             if cupponshub_client.is_configured():
-                return await cupponshub_client.get_all_stock_map()
+                return await asyncio.wait_for(cupponshub_client.get_all_stock_map(), timeout=3.5)
         except Exception as exc:
             logger.warning(f"Error fetching Cuppon'sHub stock map: {exc}")
         return {}
@@ -78,7 +78,7 @@ async def product_stock_map(session, products) -> dict[int, int]:
         try:
             from app.services.loot_paglu import loot_paglu_client
             if loot_paglu_client.is_configured():
-                return await loot_paglu_client.get_all_stock_map()
+                return await asyncio.wait_for(loot_paglu_client.get_all_stock_map(), timeout=3.5)
         except Exception as exc:
             logger.warning(f"Error fetching LootPaglu stock map: {exc}")
         return {}
@@ -204,7 +204,10 @@ async def start(message: Message):
 
     text = welcome_text(message.from_user.first_name if message.from_user else None)
     if settings.WELCOME_IMAGE_FILE_ID:
-        await message.answer_photo(settings.WELCOME_IMAGE_FILE_ID, caption=text, reply_markup=main_menu_kb(), parse_mode="HTML")
+        try:
+            await message.answer_photo(settings.WELCOME_IMAGE_FILE_ID, caption=text, reply_markup=main_menu_kb(), parse_mode="HTML")
+        except Exception:
+            await message.answer(text, reply_markup=main_menu_kb(), parse_mode="HTML")
     else:
         await message.answer(text, reply_markup=main_menu_kb(), parse_mode="HTML")
 
@@ -226,7 +229,11 @@ async def shop(call: CallbackQuery):
     async with SessionLocal() as session:
         categories = await repo.list_categories(session)
         all_prods = await repo.list_products(session, only_active=True)
-        stock_counts = await product_stock_map(session, all_prods)
+        try:
+            stock_counts = await product_stock_map(session, all_prods)
+        except Exception as exc:
+            logger.warning(f"Error in shop callback product_stock_map: {exc}")
+            stock_counts = {}
         stock_totals: dict[str, int] = {}
         all_stock = 0
         for p in all_prods:

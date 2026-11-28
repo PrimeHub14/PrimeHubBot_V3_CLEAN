@@ -29,7 +29,7 @@ class Settings(BaseSettings):
     LOOTPAGLU_PRODUCT_ID: int = 6
     LOOTPAGLU_SERVICE_ID: str = "Paglu_8"
     LOOTPAGLU_CURRENCY: str = "inr"
-    LOOTPAGLU_TIMEOUT_SECONDS: int = 20
+    LOOTPAGLU_TIMEOUT_SECONDS: int = 5
 
     # Community updates and optional AI assistant
     UPDATE_CHAT_IDS: str = ""
@@ -64,13 +64,13 @@ class Settings(BaseSettings):
     VENTEBOT_API_KEY: str = "vbr_live_9c2b868baf_7J8vPSHrTYzYK0pLfBU76_v7v2rC3muyp87ApiYcomU"
     VENTEBOT_PRODUCT_ID: int = 0
     VENTEBOT_SERVICE_ID: int = 0
-    VENTEBOT_TIMEOUT_SECONDS: int = 15
+    VENTEBOT_TIMEOUT_SECONDS: int = 5
     VENTEBOT_CACHE_SECONDS: int = 180
 
     # Cuppon'sHub Reseller API integration
     CUPPONSHUB_BASE_URL: str = "https://cupponhub.shop/reseller/api"
     CUPPONSHUB_API_KEY: str = "ch_live_VamK8i2UJQ71s_2uNFUajYUvBV2apIJYa8skAm4pswk"
-    CUPPONSHUB_TIMEOUT_SECONDS: int = 20
+    CUPPONSHUB_TIMEOUT_SECONDS: int = 5
     CUPPONSHUB_CACHE_SECONDS: int = 180
 
     # Direct USDT TRC20 payment verification

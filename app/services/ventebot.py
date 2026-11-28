@@ -172,6 +172,7 @@ class VenteBotClient:
                 self._last_error = ""
             except Exception as exc:
                 self._last_error = str(exc)
+                self._cache_time = time.time()  # Cache failure for cache_ttl seconds to prevent freezing the bot!
                 logger.warning(f"Failed to fetch VenteBot products ({exc}), using cached snapshot if available.")
                 if raise_for_error:
                     raise

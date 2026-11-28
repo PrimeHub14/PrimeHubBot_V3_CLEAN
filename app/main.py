@@ -126,6 +126,7 @@ async def start_bot() -> None:
     autolink_task = asyncio.create_task(_startup_autolink())
 
     try:
+        await bot.delete_webhook(drop_pending_updates=False)
         await dp.start_polling(bot)
     finally:
         expiry_task.cancel()

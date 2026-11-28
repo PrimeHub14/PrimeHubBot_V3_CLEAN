@@ -61,12 +61,19 @@ async def _show_home(message: Message, state: FSMContext) -> None:
     )
 
     if settings.WELCOME_IMAGE_FILE_ID:
-        await message.answer_photo(
-            settings.WELCOME_IMAGE_FILE_ID,
-            caption=text,
-            reply_markup=main_menu_kb(),
-            parse_mode="HTML",
-        )
+        try:
+            await message.answer_photo(
+                settings.WELCOME_IMAGE_FILE_ID,
+                caption=text,
+                reply_markup=main_menu_kb(),
+                parse_mode="HTML",
+            )
+        except Exception:
+            await message.answer(
+                text,
+                reply_markup=main_menu_kb(),
+                parse_mode="HTML",
+            )
     else:
         await message.answer(
             text,
@@ -297,7 +304,11 @@ async def shop_command(message: Message, state: FSMContext) -> None:
     async with SessionLocal() as session:
         categories = await repo.list_categories(session)
         all_prods = await repo.list_products(session, only_active=True)
-        stock_counts = await product_stock_map(session, all_prods)
+        try:
+            stock_counts = await product_stock_map(session, all_prods)
+        except Exception as exc:
+            logging.warning(f"Error fetching stock counts in shop_command: {exc}")
+            stock_counts = {}
         stock_totals: dict[str, int] = {}
         all_stock = 0
         for p in all_prods:

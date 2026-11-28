@@ -145,6 +145,7 @@ class LootPagluClient:
             return self._cached_products
         except Exception as exc:
             logger.warning(f"LootPaglu products request failed: {exc}")
+            self._cache_time = time.time()
             return self._cached_products
 
     async def get_all_stock_map(self, force_refresh: bool = False) -> dict[str, int]:
