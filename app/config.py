@@ -29,7 +29,7 @@ class Settings(BaseSettings):
     LOOTPAGLU_PRODUCT_ID: int = 6
     LOOTPAGLU_SERVICE_ID: str = "Paglu_8"
     LOOTPAGLU_CURRENCY: str = "inr"
-    LOOTPAGLU_TIMEOUT_SECONDS: int = 5
+    LOOTPAGLU_TIMEOUT_SECONDS: int = 8
 
     # Community updates and optional AI assistant
     UPDATE_CHAT_IDS: str = ""
@@ -59,8 +59,8 @@ class Settings(BaseSettings):
     EKQR_API_KEY: str = ""
     EKQR_BASE_URL: str = "https://api.ekqr.in"
 
-    # VenteBot Reseller API integration
-    VENTEBOT_BASE_URL: str = "https://web-production-1c7b1.up.railway.app"
+    # VenteBot / StoreBat Reseller API integration
+    VENTEBOT_BASE_URL: str = "https://batman.sarl"
     VENTEBOT_API_KEY: str = "vbr_live_9c2b868baf_7J8vPSHrTYzYK0pLfBU76_v7v2rC3muyp87ApiYcomU"
     VENTEBOT_PRODUCT_ID: int = 0
     VENTEBOT_SERVICE_ID: int = 0

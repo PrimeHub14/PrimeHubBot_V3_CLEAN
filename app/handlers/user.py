@@ -58,12 +58,12 @@ async def product_stock_map(session, products) -> dict[int, int]:
     if not products:
         return result
 
-    # 1. Fetch live stock maps from all configured suppliers in parallel with 3.5s hard timeouts
+    # 1. Fetch live stock maps from all configured suppliers in parallel with 6.0s hard timeouts
     async def _fetch_vente() -> dict[int, int]:
         try:
             from app.services.ventebot import ventebot_client
             if ventebot_client.is_configured():
-                return await asyncio.wait_for(ventebot_client.get_all_stock_map(), timeout=3.5)
+                return await asyncio.wait_for(ventebot_client.get_all_stock_map(), timeout=6.0)
         except Exception as exc:
             logger.warning(f"Error fetching VenteBot stock map: {exc}")
         return {}
@@ -72,7 +72,7 @@ async def product_stock_map(session, products) -> dict[int, int]:
         try:
             from app.services.cupponshub import cupponshub_client
             if cupponshub_client.is_configured():
-                return await asyncio.wait_for(cupponshub_client.get_all_stock_map(), timeout=3.5)
+                return await asyncio.wait_for(cupponshub_client.get_all_stock_map(), timeout=6.0)
         except Exception as exc:
             logger.warning(f"Error fetching Cuppon'sHub stock map: {exc}")
         return {}
@@ -81,7 +81,7 @@ async def product_stock_map(session, products) -> dict[int, int]:
         try:
             from app.services.loot_paglu import loot_paglu_client
             if loot_paglu_client.is_configured():
-                return await asyncio.wait_for(loot_paglu_client.get_all_stock_map(), timeout=3.5)
+                return await asyncio.wait_for(loot_paglu_client.get_all_stock_map(), timeout=6.0)
         except Exception as exc:
             logger.warning(f"Error fetching LootPaglu stock map: {exc}")
         return {}
