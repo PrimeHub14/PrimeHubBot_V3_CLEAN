@@ -13,6 +13,7 @@ from aiogram.fsm.state import State, StatesGroup
 from aiogram.types import BufferedInputFile, CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.config import settings
 from app.db import repo
 from app.db.session import SessionLocal
 from app.services.delivery import deliver_order
@@ -276,10 +277,26 @@ async def admin(message: Message):
             parse_mode="HTML",
         )
         return
-    async with SessionLocal() as session:
-        hide_oos = await repo.get_setting_bool(session, "hide_out_of_stock", default=False)
+    hide_oos = False
+    try:
+        async with SessionLocal() as session:
+            hide_oos = await repo.get_setting_bool(session, "hide_out_of_stock", default=False)
+    except Exception as exc:
+        logging.warning(f"Failed to load hide_out_of_stock in /admin: {exc}")
     msg_text = _build_admin_home_text(hide_oos)
-    await _send_html_safe(message, msg_text, reply_markup=admin_main_dashboard_kb(hide_oos))
+    try:
+        await _send_html_safe(message, msg_text, reply_markup=admin_main_dashboard_kb(hide_oos))
+    except Exception as exc:
+        logging.exception(f"Failed to send /admin dashboard: {exc}")
+        await message.answer(
+            "👤 Prime Hub Admin Control Center\n\n"
+            "Quick commands:\n"
+            "/listproducts | /suppliers | /autolink\n"
+            "/cupponlist | /paglulist | /ventelist\n"
+            "/cupponlink ID KEY | /paglulink ID SID | /ventelink ID VID\n"
+            "/adminorders | /stats | /outofstock",
+            reply_markup=admin_main_dashboard_kb(hide_oos),
+        )
 
 
 @router.message(Command("outofstock", "stockmanager", "oos"))
