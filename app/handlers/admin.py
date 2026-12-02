@@ -129,10 +129,11 @@ def admin_main_dashboard_kb(hide_oos: bool = False) -> InlineKeyboardMarkup:
                 InlineKeyboardButton(text="🌐 All Suppliers Status", callback_data="admin_nav:suppliers"),
             ],
             [
+                InlineKeyboardButton(text="📋 All Products & Links", callback_data="admin_nav:products"),
                 InlineKeyboardButton(text="🚫 Blocked Users", callback_data="admin_nav:blockedusers"),
-                InlineKeyboardButton(text="📢 Broadcast to Users", callback_data="admin_nav:broadcast"),
             ],
             [
+                InlineKeyboardButton(text="📢 Broadcast to Users", callback_data="admin_nav:broadcast"),
                 InlineKeyboardButton(text="✖ Close", callback_data="admin_nav:close"),
             ],
         ]
@@ -210,6 +211,59 @@ async def render_outofstock_dashboard(session: AsyncSession) -> tuple[str, Inlin
     return text, InlineKeyboardMarkup(inline_keyboard=rows)
 
 
+def _build_admin_home_text(hide_oos: bool) -> str:
+    oos_indicator = "🟢 Auto-Hidden" if hide_oos else "🔴 Visible with OUT OF STOCK"
+    return (
+        "👤 <b>Prime Hub Admin Control Center</b>\n\n"
+        f"⚙️ <b>Auto-Hide 0-Stock:</b> <b>{oos_indicator}</b>\n"
+        f"💳 <b>UPI ID:</b> <code>{escape(settings.UPI_ID)}</code>\n\n"
+        "📦 <b>Orders & Store:</b>\n"
+        "• /adminorders · /order ID · /deliver ID\n"
+        "• /delivermanual ID [text] · /setupi UPI_ID\n"
+        "• /stats · /reports · /solddata\n\n"
+        "🛍️ <b>Products & Stock:</b>\n"
+        "• /listproducts · /outofstock · /toggleoutofstock\n"
+        "• /addproduct · /editproduct ID · /delproduct ID\n"
+        "• /moveproduct ID · /addstock ID · /stock ID\n"
+        "• /editnote ID · /viewnote ID\n\n"
+        "🌐 <b>Suppliers & Linking:</b>\n"
+        "• /suppliers · /autolink · /checkrestock\n"
+        "• /cupponstatus · /cupponlist · /cupponlink ID KEY\n"
+        "• /paglustatus · /paglulist · /paglulink ID SID\n"
+        "• /ventestatus · /ventelist · /ventelink ID VID\n"
+        "• /venteseturl URL · /ventesetkey KEY\n\n"
+        "🚀 <b>Growth, Users & Broadcasts:</b>\n"
+        "• /growth · /customers · /walletusers · /leads\n"
+        "• /block ID · /unblock ID · /blockedusers\n"
+        "• /broadcast · /postchannel · /ticketsadmin\n\n"
+        "👇 <i>Use the quick-action buttons below:</i>"
+    )
+
+
+async def _send_html_safe(target: Message, text: str, reply_markup: InlineKeyboardMarkup | None = None) -> None:
+    """Send HTML text, automatically splitting into <3800-char chunks if Telegram's 4096 limit is exceeded."""
+    if len(text) <= 4000:
+        await target.answer(text, reply_markup=reply_markup, parse_mode="HTML")
+        return
+
+    lines = text.splitlines(keepends=True)
+    chunks: list[str] = []
+    current = ""
+    for line in lines:
+        if len(current) + len(line) > 3800:
+            if current:
+                chunks.append(current)
+            current = line
+        else:
+            current += line
+    if current:
+        chunks.append(current)
+
+    for idx, chunk in enumerate(chunks):
+        kb = reply_markup if idx == len(chunks) - 1 else None
+        await target.answer(chunk, reply_markup=kb, parse_mode="HTML")
+
+
 @router.message(Command("admin"))
 async def admin(message: Message):
     if not admin_only(message):
@@ -224,92 +278,8 @@ async def admin(message: Message):
         return
     async with SessionLocal() as session:
         hide_oos = await repo.get_setting_bool(session, "hide_out_of_stock", default=False)
-    oos_indicator = "🟢 Auto-Hidden from Store" if hide_oos else "🔴 Visible with 'OUT OF STOCK' badge"
-    await message.answer(
-        "👤 <b>Prime Hub Admin Control Center</b>\n\n"
-        f"⚙️ <b>Auto-Hide 0-Stock:</b> <b>{oos_indicator}</b>\n\n"
-        "📦 <b>Order & Delivery Management:</b>\n"
-        "/adminorders - Recent orders dashboard\n"
-        "/order ORDER_ID - Inspect order details & customer info\n"
-        "/deliver ORDER_ID - Instant delivery of any order\n"
-        "/delivermanual ORDER_ID [text] - Send custom credentials\n"
-        f"/setupi UPI_ID - Update receiving UPI ID (Current: <code>{escape(settings.UPI_ID)}</code>)\n"
-        "/stats - Store sales & user statistics\n"
-        "/reports - Sales reports by date range\n"
-        "/solddata - Exact sold-item ledger & CSV export\n\n"
-        "🛍️ <b>Catalog & Out-of-Stock Controls:</b>\n"
-        "/outofstock - <b>Out-of-Stock Manager</b> (disable/enable/hide)\n"
-        "/toggleoutofstock - Quick toggle auto-hiding 0-stock products\n"
-        "/addproduct - Add product\n"
-        "/listproducts - List products\n"
-        "/editproduct PRODUCT_ID - Edit product\n"
-        "/moveproduct PRODUCT_ID - Move product to category\n"
-        "/delproduct PRODUCT_ID - Disable product\n"
-        "/addstock PRODUCT_ID - Add stock (paste text or upload .txt file)\n"
-        "/importstock PRODUCT_ID - Import stock from file\n"
-        "/stock PRODUCT_ID - Check available stock\n"
-        "/removestock PRODUCT_ID QTY - Reduce stock\n"
-        "/disablestock PRODUCT_ID - Use reusable delivery\n"
-        "/editnote PRODUCT_ID - Set customer instructions\n"
-        "/viewnote PRODUCT_ID - View customer instructions\n\n"
-        "🚀 <b>Growth & Marketing (Fast Scaling):</b>\n"
-        "/growth - Growth & Sales KPI Dashboard\n"
-        "/promotools - Trackable promo links & copy-paste offer templates\n"
-        "/sources - Traffic acquisition & revenue per channel\n"
-        "/hotdemand - High-demand out-of-stock items customers want\n"
-        "/leads - Recover abandoned / unpaid orders\n\n"
-        "👥 <b>Customer Analytics & Retargeting:</b>\n"
-        "/customers - Sales funnel metrics (Buyers, Cart Abandoners, Non-Buyers)\n"
-        "/walletusers - View users with unspent wallet balances\n"
-        "/block USER_ID [reason] - Suspend user from bot\n"
-        "/unblock USER_ID - Unblock/restore user\n"
-        "/blockedusers - List all suspended users\n"
-        "/broadcast_wallet MESSAGE - Send special deal to wallet balance holders\n"
-        "/broadcast_abandoned MESSAGE - Send discount note to cart abandoners\n"
-        "/broadcast_nonbuyers MESSAGE - Send welcome note to users who haven't ordered\n\n"
-        "📢 <b>Broadcasts & Support:</b>\n"
-        "/announceproduct PRODUCT_ID - Announce new product to channels\n"
-        "/announcerestock PRODUCT_ID [UNITS] - Send restock alert to channels & subscribers\n"
-        "/postchannel MESSAGE - Post offer/update to Prime Hub channel\n"
-        "/announce MESSAGE - Post to all update chats\n"
-        "/broadcast - Send broadcast to users\n"
-        "/ticketsadmin - Open support tickets\n"
-        "/replyticket ID MESSAGE - Reply to a ticket\n\n"
-        "🌐 <b>VenteBot Integration:</b>\n"
-        "/ventelist [search] - Browse & search VenteBot products\n"
-        "/venteinfo ID - View item details & supplier stock\n"
-        "/ventelink PRIMEHUB_ID VENTE_ID - Connect product\n"
-        "/venteunlink PRIMEHUB_ID - Unlink product\n"
-        "/venteme - Check VenteBot balance & status\n"
-        "/ventetest - Run live connection & latency diagnostic\n"
-        "/venteseturl URL - Update VenteBot API URL\n"
-        "/ventesetkey KEY - Update VenteBot API Key\n"
-        "/venterecheck ORDER_ID - Check status & auto-deliver pending activation order\n"
-        "/ventestatus - Overview of all products & live link status\n"
-        "/ventefile - Download full catalogue as .txt file\n\n"
-        "🤖 <b>Paglu Shop Bot Integration:</b>\n"
-        "/paglustatus - Smart Fallback status & all linked products\n"
-        "/paglulist - Browse all Paglu services, stock & wholesale rates\n"
-        "/paglulink auto - Auto-link Adobe, Apple Music, Spotify, Gemini\n"
-        "/paglulink PRIMEHUB_ID SERVICE_ID - Connect product manually\n"
-        "/pagluunlink [PRIMEHUB_ID] - Disconnect Paglu bot\n"
-        "/paglutest - Test Paglu API connectivity & wallet balance\n\n"
-        "⚡ <b>Unified Supplier Management:</b>\n"
-        "/autolink - Automatically connect all products to live suppliers with stock\n"
-        "/suppliers - Health & connection overview of Cuppon, Paglu & Vente\n\n"
-        "🛒 <b>Cuppon'sHub Bot Integration (@Cupponbot):</b>\n"
-        "/cupponstatus - Overview of all products & live Cuppon stock\n"
-        "/cupponlist [search] - Browse Cuppon products, keys & rates\n"
-        "/cupponlink PRIMEHUB_ID CUPPON_KEY - Link Prime Hub product to Cuppon'sHub\n"
-        "/cupponunlink PRIMEHUB_ID - Unlink product\n"
-        "/cupponme - Check Cuppon'sHub USDT wallet balance & status\n"
-        "/cupponrecheck ORDER_ID - Re-check or retry pending Cuppon order\n\n"
-        "🔄 <b>Supplier Stock Monitor (15-min auto):</b>\n"
-        "/checkrestock - Manually check Paglu, Vente & Cuppon'sHub for new stock & trigger alerts\n\n"
-        "👇 <i>Use interactive buttons below for 1-tap navigation:</i>",
-        reply_markup=admin_main_dashboard_kb(hide_oos),
-        parse_mode="HTML",
-    )
+    msg_text = _build_admin_home_text(hide_oos)
+    await _send_html_safe(message, msg_text, reply_markup=admin_main_dashboard_kb(hide_oos))
 
 
 @router.message(Command("outofstock", "stockmanager", "oos"))
@@ -467,40 +437,12 @@ async def cb_admin_nav_main(call: CallbackQuery):
         return
     async with SessionLocal() as session:
         hide_oos = await repo.get_setting_bool(session, "hide_out_of_stock", default=False)
-    oos_indicator = "🟢 Auto-Hidden from Store" if hide_oos else "🔴 Visible with 'OUT OF STOCK' badge"
-    msg_text = (
-        "👤 <b>Prime Hub Admin Control Center</b>\n\n"
-        f"⚙️ <b>Auto-Hide 0-Stock:</b> <b>{oos_indicator}</b>\n\n"
-        "📦 <b>Order & Delivery Management:</b>\n"
-        "/adminorders - Recent orders dashboard\n"
-        "/order ORDER_ID - Inspect order details & customer info\n"
-        "/deliver ORDER_ID - Instant delivery of any order\n"
-        "/delivermanual ORDER_ID [text] - Send custom credentials\n"
-        f"/setupi UPI_ID - Update receiving UPI ID (Current: <code>{escape(settings.UPI_ID)}</code>)\n"
-        "/stats - Store sales & user statistics\n"
-        "/reports - Sales reports by date range\n"
-        "/solddata - Exact sold-item ledger & CSV export\n\n"
-        "🛍️ <b>Catalog & Out-of-Stock Controls:</b>\n"
-        "/outofstock - <b>Out-of-Stock Manager</b> (disable/enable/hide)\n"
-        "/toggleoutofstock - Quick toggle auto-hiding 0-stock products\n"
-        "/addproduct - Add product\n"
-        "/listproducts - List products\n"
-        "/editproduct PRODUCT_ID - Edit product\n"
-        "/delproduct PRODUCT_ID - Disable product\n"
-        "/addstock PRODUCT_ID - Add stock\n\n"
-        "🚀 <b>Growth & Marketing (Fast Scaling):</b>\n"
-        "/growth - Growth & Sales KPI Dashboard\n"
-        "/promotools - Trackable promo links & copy-paste offer templates\n"
-        "/sources - Traffic acquisition & revenue per channel\n"
-        "/hotdemand - High-demand out-of-stock items customers want\n"
-        "/leads - Recover abandoned / unpaid orders\n\n"
-        "👇 <i>Use interactive buttons below for 1-tap navigation:</i>"
-    )
+    msg_text = _build_admin_home_text(hide_oos)
     await call.answer()
     try:
         await call.message.edit_text(msg_text, reply_markup=admin_main_dashboard_kb(hide_oos), parse_mode="HTML")
     except Exception:
-        await call.message.answer(msg_text, reply_markup=admin_main_dashboard_kb(hide_oos), parse_mode="HTML")
+        await _send_html_safe(call.message, msg_text, reply_markup=admin_main_dashboard_kb(hide_oos))
 
 
 @router.callback_query(F.data == "admin_nav:oos")
@@ -524,16 +466,25 @@ async def cb_admin_nav_orders(call: CallbackQuery):
         return
     await call.answer()
     async with SessionLocal() as session:
-        orders = await repo.list_recent_orders(session, limit=10)
-    if not orders:
+        orders_list = await repo.recent_orders(session, limit=10)
+    if not orders_list:
         await call.message.answer("📦 No recent orders found.")
         return
     lines = ["📦 <b>Recent Orders Dashboard:</b>\n"]
-    for o in orders:
+    buttons = []
+    row = []
+    for o in orders_list:
         dt = o.created_at.strftime("%d %b %H:%M") if o.created_at else ""
         p_name = o.product.name if o.product else f"ID #{o.product_id}"
-        lines.append(f"• <b>Order #{o.id}</b> — {escape(p_name[:20])} (${float(o.amount):.2f}) [{escape(o.status)}] {dt}\n  👉 Inspect: /order {o.id}")
-    await call.message.answer("\n".join(lines), parse_mode="HTML")
+        lines.append(f"• <b>Order #{o.id}</b> — {escape(p_name[:22])} (${float(o.amount):.2f}) [{escape(o.status)}] {dt}\n  👉 Inspect: /order {o.id}")
+        row.append(InlineKeyboardButton(text=f"#{o.id}", callback_data=f"adminorder:{o.id}"))
+        if len(row) == 3:
+            buttons.append(row)
+            row = []
+    if row:
+        buttons.append(row)
+    buttons.append([InlineKeyboardButton(text="🔙 Admin Menu", callback_data="admin_nav:main")])
+    await call.message.answer("\n".join(lines), reply_markup=InlineKeyboardMarkup(inline_keyboard=buttons), parse_mode="HTML")
 
 
 @router.callback_query(F.data == "admin_nav:paglustatus")
@@ -542,20 +493,28 @@ async def cb_admin_nav_paglustatus(call: CallbackQuery):
         await call.answer("Not authorized.", show_alert=True)
         return
     await call.answer()
+    from app.services.loot_paglu import LootPagluClient, get_paglu_service_id_for_product
     client = LootPagluClient()
-    wallet_info = await client.get_wallet_balance()
-    services = await client.get_services()
+    wallet_str = "N/A"
+    services: list[dict] = []
+    try:
+        me = await client.me()
+        wallet_str = f"₹{me.get('wallet_inr', 0)} INR | {me.get('wallet_crypto', 0)} Crypto"
+        services = await client.products(force_refresh=True)
+    except Exception as exc:
+        wallet_str = f"Error: {exc}"
     async with SessionLocal() as session:
-        linked_prods = await repo.list_paglu_linked_products(session)
+        all_prods = await repo.list_products(session, only_active=False)
+    linked_count = sum(1 for p in all_prods if get_paglu_service_id_for_product(p.id, p))
     text = (
         "🤖 <b>Loot Paglu Supplier Status:</b>\n\n"
         f"API URL: <code>{escape(client.base_url)}</code>\n"
-        f"Wallet Balance: <b>{wallet_info.get('formatted_balance', 'N/A')}</b>\n"
+        f"Wallet Balance: <b>{escape(wallet_str)}</b>\n"
         f"Wholesale Services: <b>{len(services)} available</b>\n"
-        f"Prime Hub Linked Products: <b>{len(linked_prods)} active</b>\n\n"
+        f"Prime Hub Linked Products: <b>{linked_count} active</b>\n\n"
         "Commands:\n"
         "/paglulist - View all services & live stock\n"
-        "/paglulink - Connect product"
+        "/paglulink PRIMEHUB_ID SERVICE_ID - Connect product"
     )
     await call.message.answer(text, parse_mode="HTML")
 
@@ -615,7 +574,7 @@ async def cb_admin_nav_cupponstatus(call: CallbackQuery):
     lines.append("/cupponlink PRIMEHUB_ID CUPPON_KEY - Link product")
     lines.append("/cupponme - View account status")
 
-    await call.message.answer("\n".join(lines), parse_mode="HTML")
+    await _send_html_safe(call.message, "\n".join(lines))
 
 
 @router.callback_query(F.data == "admin_nav:cupponlist")
@@ -972,7 +931,7 @@ async def autolink_cmd(message: Message):
         linked_count, logs = await perform_autolink(session)
     if linked_count > 0:
         res = f"🎉 <b>Successfully Auto-Linked {linked_count} Product(s)!</b>\n\n" + "\n".join(logs)
-        await message.answer(res, parse_mode="HTML")
+        await _send_html_safe(message, res)
     else:
         await message.answer("✅ <b>Scan Complete!</b>\nAll products are already connected to active suppliers or have local stock.", parse_mode="HTML")
 
@@ -988,7 +947,7 @@ async def cb_admin_nav_autolink(call: CallbackQuery):
         linked_count, logs = await perform_autolink(session)
     if linked_count > 0:
         res = f"🎉 <b>Successfully Auto-Linked {linked_count} Product(s)!</b>\n\n" + "\n".join(logs)
-        await call.message.answer(res, parse_mode="HTML")
+        await _send_html_safe(call.message, res)
     else:
         await call.message.answer("✅ <b>Scan Complete!</b>\nAll products are already connected to active suppliers or have local stock.", parse_mode="HTML")
 
@@ -1000,7 +959,7 @@ async def suppliers_cmd(message: Message):
     await message.answer("⏳ <i>Querying live supplier bots...</i>", parse_mode="HTML")
     async with SessionLocal() as session:
         text, kb = await render_suppliers_dashboard(session)
-    await message.answer(text, reply_markup=kb, parse_mode="HTML")
+    await _send_html_safe(message, text, reply_markup=kb)
 
 
 @router.callback_query(F.data == "admin_nav:suppliers")
@@ -1012,9 +971,12 @@ async def cb_admin_nav_suppliers(call: CallbackQuery):
     async with SessionLocal() as session:
         text, kb = await render_suppliers_dashboard(session)
     try:
-        await call.message.edit_text(text, reply_markup=kb, parse_mode="HTML")
+        if len(text) <= 4000:
+            await call.message.edit_text(text, reply_markup=kb, parse_mode="HTML")
+        else:
+            await _send_html_safe(call.message, text, reply_markup=kb)
     except Exception:
-        await call.message.answer(text, reply_markup=kb, parse_mode="HTML")
+        await _send_html_safe(call.message, text, reply_markup=kb)
 
 
 @router.callback_query(F.data == "admin_nav:products")
@@ -1023,7 +985,7 @@ async def cb_admin_nav_products(call: CallbackQuery):
         await call.answer("Not authorized.", show_alert=True)
         return
     await call.answer()
-    await admin_products(call.message)
+    await _send_products_catalog(call.message)
 
 
 @router.callback_query(F.data == "admin_nav:broadcast")
@@ -1450,18 +1412,7 @@ async def paglu_list_command(message: Message):
     lines.append("• <code>/paglulink PRIMEHUB_ID SERVICE_ID</code> — Link manually (e.g. <code>/paglulink 7 Paglu_2</code>)")
 
     full_text = "\n".join(lines)
-    if len(full_text) <= 4000:
-        await message.answer(full_text, parse_mode="HTML")
-    else:
-        chunk = ""
-        for line in lines:
-            if len(chunk) + len(line) + 1 > 3800:
-                await message.answer(chunk, parse_mode="HTML")
-                chunk = line + "\n"
-            else:
-                chunk += line + "\n"
-        if chunk:
-            await message.answer(chunk, parse_mode="HTML")
+    await _send_html_safe(message, full_text)
 
 
 @router.message(Command("pagluunlink"))
@@ -1615,6 +1566,10 @@ async def paglu_link_command(message: Message):
                 return
 
             product.paglu_service_id = sid
+            product.cupponshub_product_id = None
+            product.ventebot_product_id = None
+            product.stock_enabled = False
+            product.delivery_mode = "instant"
             set_product_paglu_service(pid, sid)
             await session.commit()
             prod_name = product.name
@@ -1691,10 +1646,7 @@ async def paglu_test(message: Message):
     lines.append("\n💡 Run <code>/paglulink auto</code> to link your products!")
     await message.answer("\n".join(lines), parse_mode="HTML")
 
-@router.message(Command("listproducts"))
-async def list_products(message: Message):
-    if not admin_only(message):
-        return
+async def _send_products_catalog(target: Message) -> None:
     async with SessionLocal() as session:
         products = await repo.list_products(session, only_active=False)
         vente_stock_map: dict[int, int] = {}
@@ -1722,7 +1674,7 @@ async def list_products(message: Message):
             pass
 
         if not products:
-            await message.answer("No products yet.")
+            await target.answer("No products yet.")
             return
 
         lines = ["📦 <b>Prime Hub Products Catalog:</b>\n"]
@@ -1768,18 +1720,14 @@ async def list_products(message: Message):
         lines.append("• <code>/ventelink PRIMEHUB_ID VENTE_ID</code> — Link to VenteBot")
 
     full_text = "\n".join(lines)
-    if len(full_text) <= 4000:
-        await message.answer(full_text, parse_mode="HTML")
-    else:
-        chunk = ""
-        for line in lines:
-            if len(chunk) + len(line) + 1 > 3800:
-                await message.answer(chunk, parse_mode="HTML")
-                chunk = line + "\n"
-            else:
-                chunk += line + "\n"
-        if chunk:
-            await message.answer(chunk, parse_mode="HTML")
+    await _send_html_safe(target, full_text)
+
+
+@router.message(Command("listproducts"))
+async def list_products(message: Message):
+    if not admin_only(message):
+        return
+    await _send_products_catalog(message)
 
 
 @router.message(Command("moveproduct"))
@@ -2888,18 +2836,7 @@ async def vente_status_command(message: Message):
     )
 
     full_text = "\n".join(lines)
-    if len(full_text) <= 4000:
-        await message.answer(full_text, parse_mode="HTML")
-    else:
-        chunk = ""
-        for line in lines:
-            if len(chunk) + len(line) + 1 > 3800:
-                await message.answer(chunk, parse_mode="HTML")
-                chunk = line + "\n"
-            else:
-                chunk += line + "\n"
-        if chunk:
-            await message.answer(chunk, parse_mode="HTML")
+    await _send_html_safe(message, full_text)
 
 
 @router.message(Command("venteseturl", "ventebaseurl"))
@@ -3263,6 +3200,8 @@ async def vente_link_command(message: Message):
             await message.answer(f"Prime Hub product #{primehub_id} not found.")
             return
         product.ventebot_product_id = ventebot_id
+        product.cupponshub_product_id = None
+        product.paglu_service_id = None
         product.stock_enabled = False
         product.delivery_mode = "instant"
         await session.commit()
@@ -3589,7 +3528,7 @@ async def cuppon_status_command(message: Message):
     lines.append("• <code>/cupponlist [search]</code> — Search catalog & copy keys")
     lines.append("• <code>/cupponme</code> — Check account & balance")
 
-    await message.answer("\n".join(lines), parse_mode="HTML")
+    await _send_html_safe(message, "\n".join(lines))
 
 
 @router.message(Command("cupponlink"))
@@ -3625,6 +3564,8 @@ async def cuppon_link_command(message: Message):
             return
 
         product.cupponshub_product_id = cuppon_key
+        product.paglu_service_id = None
+        product.ventebot_product_id = None
         product.stock_enabled = False
         product.delivery_mode = "instant"
         await session.commit()
@@ -3714,12 +3655,7 @@ async def cuppon_list_command(message: Message):
             )
 
         full_text = "\n".join(lines)
-        if len(full_text) > 4000:
-            chunks = [lines[i:i + 15] for i in range(0, len(lines), 15)]
-            for ch in chunks:
-                await message.answer("\n".join(ch), parse_mode="HTML")
-        else:
-            await message.answer(full_text, parse_mode="HTML")
+        await _send_html_safe(message, full_text)
     except Exception as exc:
         await message.answer(f"❌ Error fetching Cuppon'sHub catalogue: <code>{exc}</code>", parse_mode="HTML")
 
