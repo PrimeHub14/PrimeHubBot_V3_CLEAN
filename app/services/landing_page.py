@@ -1478,10 +1478,10 @@ def render_coursera_bridge_html(
   <meta name="description" content="Get Coursera Premium 12 Months (Org+) for Rs 650 or edX Premium Org+ 12 Months for Rs 450. Ready private account with dedicated email & password, certificates on your name, and 1 month warranty.">
   <meta property="og:title" content="Coursera Premium 12 Months — Rs 650 | edX Premium Org+ 12M — Rs 450">
   <meta property="og:description" content="Private ready-to-use account with dedicated email & password, certificates on your name, and 1 month warranty. Explore AI, Design & Productivity tools inside PrimeHub Store.">
-  <meta property="og:image" content="https://primehubbotv3clean-production.up.railway.app/coursera-banner.jpg">
+  <meta property="og:image" content="https://primehubbotv3clean-production.up.railway.app/coursera-banner.jpg?v=3">
   <meta property="og:type" content="product">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://primehubbotv3clean-production.up.railway.app/coursera-banner.jpg">
+  <meta name="twitter:image" content="https://primehubbotv3clean-production.up.railway.app/coursera-banner.jpg?v=3">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -1598,11 +1598,12 @@ def render_coursera_bridge_html(
       background: linear-gradient(90deg, rgba(0, 86, 210, 0.28), rgba(16, 185, 129, 0.16));
       border: 1px solid rgba(56, 189, 248, 0.35);
       border-radius: 12px;
-      padding: 10px 14px;
+      padding: 9px 12px;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       margin-bottom: 16px;
       font-size: 12.5px;
       font-weight: 700;
@@ -1610,13 +1611,42 @@ def render_coursera_bridge_html(
     .urgency-left {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       color: #e0f2fe;
     }
-    .urgency-right {
-      color: var(--gold);
+    .stock-badge {
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 900;
+    }
+    .timer-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(239, 68, 68, 0.28));
+      border: 1px solid rgba(250, 204, 21, 0.68);
+      color: #fde047;
+      padding: 6px 11px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
       white-space: nowrap;
-      font-weight: 800;
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.22);
+      transition: transform 0.15s ease;
+    }
+    .timer-btn:active {
+      transform: scale(0.96);
+    }
+    .timer-digits {
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 2px 6px;
+      border-radius: 5px;
     }
 
     /* Section Titles */
@@ -2128,20 +2158,22 @@ def render_coursera_bridge_html(
 
     <!-- Official Creative Banner -->
     <div class="hero-banner">
-      <img src="/coursera-banner.jpg" alt="Coursera Premium 12 Months Official Banner">
+      <img src="/coursera-banner.jpg?v=3" alt="Coursera Premium 12 Months & edX Premium Org+ Official Banner">
     </div>
 
-    <!-- Urgency / Stock Counter -->
+    <!-- Urgency / Stock Counter + Reset-on-Open Timer Button -->
     <div class="urgency-bar" id="mainUrgency">
       <div class="urgency-left">
         <span>⚡</span>
-        <span>Ready Private Accounts Stock: <strong id="stockCount">148</strong> left</span>
+        <span>Live Stock: <span class="stock-badge" id="stockCount">187</span> left</span>
       </div>
-      <div class="urgency-right">⏳ Limited Offer</div>
+      <button type="button" class="timer-btn" id="timerBtn" onclick="scrollToOffers()">
+        ⏳ Offer Ends In <span class="timer-digits" id="offerTimer">14:59</span>
+      </button>
     </div>
 
     <!-- Headline -->
-    <div class="section-head">
+    <div class="section-head" id="offerCards">
       <h1>Learn From World-Class Universities &amp; Top Tech Giants</h1>
       <p>Private ready-to-use accounts with dedicated Email &amp; Password &bull; Certificates on your own name &bull; 1-Month Warranty</p>
     </div>
@@ -2393,14 +2425,51 @@ def render_coursera_bridge_html(
   </div>
 
   <script>
-    // Dynamic stock counter (stays realistic between 135 and 215)
+    // Dynamic realistic stock counter (always random between 30 and 250 on open)
     (function() {
       const el = document.getElementById('stockCount');
-      if (el) {
-        const count = Math.floor(Math.random() * (215 - 135 + 1)) + 135;
-        el.textContent = count;
+      if (!el) return;
+      let stockVal = Math.floor(Math.random() * (250 - 30 + 1)) + 30;
+      el.textContent = stockVal;
+
+      function scheduleDrop() {
+        const delayMs = (Math.floor(Math.random() * 18) + 20) * 1000;
+        setTimeout(function() {
+          if (stockVal > 28) {
+            stockVal -= 1;
+            el.textContent = stockVal;
+          }
+          scheduleDrop();
+        }, delayMs);
       }
+      scheduleDrop();
     })();
+
+    // Offer countdown timer button (resets fresh to 14:59 on every page open)
+    (function() {
+      const timerEl = document.getElementById('offerTimer');
+      if (!timerEl) return;
+      let remaining = 15 * 60 - 1;
+      function updateTimer() {
+        const mins = Math.floor(remaining / 60);
+        const secs = remaining % 60;
+        timerEl.textContent = (mins < 10 ? '0' : '') + mins + ':' + (secs < 10 ? '0' : '') + secs;
+        if (remaining <= 0) {
+          remaining = 15 * 60 - 1;
+        } else {
+          remaining -= 1;
+        }
+      }
+      updateTimer();
+      setInterval(updateTimer, 1000);
+    })();
+
+    function scrollToOffers() {
+      const target = document.getElementById('offerCards');
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
 
     function toggleFaq(el) {
       el.classList.toggle('active');
