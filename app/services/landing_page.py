@@ -2,6 +2,7 @@ from __future__ import annotations
 import html
 import re
 import time
+from urllib.parse import quote
 from app.config import settings
 
 def sanitize_slug(text: str) -> str:
@@ -1431,9 +1432,12 @@ def render_coursera_bridge_html(
     utm_source: str = "meta",
     utm_campaign: str = "coursera",
     pixel_id: str | None = None,
+    whatsapp_number: str | None = None,
 ) -> str:
     effective_bot = bot_username or settings.TELEGRAM_BOT_USERNAME or "PrimeHubUs_Bot"
     effective_pixel = pixel_id or settings.META_PIXEL_ID or "2035067993878515"
+    raw_wa = whatsapp_number or getattr(settings, "WHATSAPP_NUMBER", "") or "919867040500"
+    wa_digits = re.sub(r"\D", "", raw_wa) or "919867040500"
     esc_bot = html.escape(effective_bot)
 
     deep_coursera = f"tg://resolve?domain={esc_bot}&start=meta_coursera_650"
@@ -1444,6 +1448,19 @@ def render_coursera_bridge_html(
 
     deep_shop = f"tg://resolve?domain={esc_bot}&start=shop"
     web_shop = f"https://t.me/{esc_bot}?start=shop"
+
+    wa_coursera = (
+        f"https://wa.me/{wa_digits}?text="
+        + quote("Hi PrimeHub! I want to buy Coursera Premium 12 Months (Org+) for Rs 650. Please share payment details.")
+    )
+    wa_edx = (
+        f"https://wa.me/{wa_digits}?text="
+        + quote("Hi PrimeHub! I want to buy edX Premium Org+ 12 Months for Rs 450. Please share payment details.")
+    )
+    wa_tools = (
+        f"https://wa.me/{wa_digits}?text="
+        + quote("Hi PrimeHub! I visited your Coursera page and want to check other digital tools & subscriptions available.")
+    )
 
     pixel_code = _build_pixel_snippet(
         effective_pixel,
@@ -1802,6 +1819,14 @@ def render_coursera_bridge_html(
       box-shadow: 0 10px 24px -6px rgba(192, 38, 211, 0.5);
       border: 1px solid rgba(240, 171, 252, 0.4);
     }
+    .cta-whatsapp {
+      margin-top: 9px;
+      background: linear-gradient(135deg, #15803d 0%, #16a34a 55%, #22c55e 100%);
+      box-shadow: 0 8px 20px -6px rgba(22, 163, 74, 0.55);
+      border: 1px solid rgba(134, 239, 172, 0.45);
+      font-size: 14px;
+      padding: 12px 14px;
+    }
     .cta-subline {
       text-align: center;
       font-size: 11.5px;
@@ -2023,13 +2048,13 @@ def render_coursera_bridge_html(
       max-width: 620px;
       width: 100%;
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 7px;
     }
     .sticky-btn {
-      padding: 11px 10px;
+      padding: 11px 6px;
       border-radius: 10px;
-      font-size: 12.5px;
+      font-size: 11.5px;
       font-weight: 900;
       text-align: center;
       text-decoration: none;
@@ -2037,13 +2062,17 @@ def render_coursera_bridge_html(
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
+      gap: 4px;
+      white-space: nowrap;
     }
     .sticky-coursera {
       background: linear-gradient(135deg, #0056d2, #2563eb);
     }
     .sticky-edx {
       background: linear-gradient(135deg, #9333ea, #c026d3);
+    }
+    .sticky-wa {
+      background: linear-gradient(135deg, #15803d, #22c55e);
     }
 
     /* Social Proof Toast */
@@ -2163,9 +2192,12 @@ def render_coursera_bridge_html(
       </div>
 
       <a href="__WEB_COURSERA__" class="cta-btn cta-coursera" onclick="openPlan(event, 'coursera')">
-        🎓 Buy Coursera Premium 12 Months — Rs 650
+        ✈️ Buy on Telegram Bot (Rs 650)
       </a>
-      <div class="cta-subline">⚡ Pay via UPI (PhonePe, GPay, Paytm) / Crypto &bull; Auto-delivered in Telegram</div>
+      <a href="__WA_COURSERA__" target="_blank" rel="noopener" class="cta-btn cta-whatsapp" onclick="openWhatsApp(event, 'Coursera Premium 12 Months', 650.00, '__WA_COURSERA__')">
+        💬 No Telegram? Order Directly on WhatsApp (Rs 650)
+      </a>
+      <div class="cta-subline">⚡ Instant UPI (PhonePe, GPay, Paytm) &amp; Crypto &bull; Choose Telegram or WhatsApp</div>
     </div>
 
     <!-- PLAN 2: EDX PREMIUM ORG+ 12 MONTHS -->
@@ -2198,9 +2230,12 @@ def render_coursera_bridge_html(
       </div>
 
       <a href="__WEB_EDX__" class="cta-btn cta-edx" onclick="openPlan(event, 'edx')">
-        📘 Buy edX Premium Org+ 12 Months — Rs 450
+        ✈️ Buy on Telegram Bot (Rs 450)
       </a>
-      <div class="cta-subline">⚡ Instant Login Credentials Delivered &bull; 1-Month Replacement Warranty</div>
+      <a href="__WA_EDX__" target="_blank" rel="noopener" class="cta-btn cta-whatsapp" onclick="openWhatsApp(event, 'edX Premium Org+ 12 Months', 450.00, '__WA_EDX__')">
+        💬 No Telegram? Order Directly on WhatsApp (Rs 450)
+      </a>
+      <div class="cta-subline">⚡ Dedicated Login Credentials &bull; 1-Month Replacement Warranty</div>
     </div>
 
     <!-- CURIOSITY / MORE TOOLS & CATEGORIES SHOWCASE -->
@@ -2246,7 +2281,10 @@ def render_coursera_bridge_html(
       </div>
 
       <a href="__WEB_SHOP__" class="cta-btn cta-store" onclick="openTool(event, 'shop', 'Browse All PrimeHub Products')">
-        ✨ Open Full PrimeHub Catalog (25+ Digital Tools)
+        ✨ Open Full PrimeHub Catalog in Telegram (25+ Tools)
+      </a>
+      <a href="__WA_TOOLS__" target="_blank" rel="noopener" class="cta-btn cta-whatsapp" onclick="openWhatsApp(event, 'Other PrimeHub Digital Tools', 450.00, '__WA_TOOLS__')">
+        💬 Don't Have Telegram? Chat on WhatsApp for All Tools
       </a>
     </div>
 
@@ -2257,7 +2295,7 @@ def render_coursera_bridge_html(
         <div class="step-num">1</div>
         <div class="step-text">
           <strong>Select Coursera (Rs 650) or edX (Rs 450)</strong>
-          <span>Tap the Buy button to open our verified Telegram Bot (@__ESC_BOT__) and pay safely via UPI, PhonePe, GPay, Paytm, or Crypto.</span>
+          <span>Tap Buy to check out automatically on our Telegram Bot (@__ESC_BOT__) OR tap WhatsApp (+91 9867040500) to pay directly via UPI (PhonePe, GPay, Paytm) or Crypto.</span>
         </div>
       </div>
       <div class="step-row">
@@ -2339,14 +2377,17 @@ def render_coursera_bridge_html(
     </div>
   </div>
 
-  <!-- STICKY BOTTOM DUAL CTA -->
+  <!-- STICKY BOTTOM TRIPLE CTA -->
   <div class="sticky-bar" id="stickyBar">
     <div class="sticky-inner">
       <a href="__WEB_COURSERA__" class="sticky-btn sticky-coursera" onclick="openPlan(event, 'coursera')">
-        🎓 Coursera 12M &bull; Rs 650
+        🎓 Coursera ₹650
       </a>
       <a href="__WEB_EDX__" class="sticky-btn sticky-edx" onclick="openPlan(event, 'edx')">
-        📘 edX 12M &bull; Rs 450
+        📘 edX ₹450
+      </a>
+      <a href="__WA_COURSERA__" target="_blank" rel="noopener" class="sticky-btn sticky-wa" onclick="openWhatsApp(event, 'Coursera Premium 12 Months', 650.00, '__WA_COURSERA__')">
+        💬 WhatsApp
       </a>
     </div>
   </div>
@@ -2453,6 +2494,24 @@ def render_coursera_bridge_html(
       } catch(err) {}
       redirectToTelegram(deepLink, webFallback);
     }
+
+    function openWhatsApp(e, label, val, waUrl) {
+      if (e && e.preventDefault) e.preventDefault();
+      try {
+        if (typeof fbq === 'function') {
+          fbq('track', 'Lead', {
+            content_name: label + ' (WhatsApp)',
+            content_category: 'WhatsApp Direct Order',
+            value: val,
+            currency: 'INR'
+          });
+          fbq('track', 'Contact', {
+            content_name: label
+          });
+        }
+      } catch(err) {}
+      window.open(waUrl, '_blank', 'noopener') || (window.location.href = waUrl);
+    }
   </script>
 </body>
 </html>
@@ -2468,5 +2527,8 @@ def render_coursera_bridge_html(
         .replace("__WEB_EDX__", web_edx)
         .replace("__DEEP_SHOP__", deep_shop)
         .replace("__WEB_SHOP__", web_shop)
+        .replace("__WA_COURSERA__", wa_coursera)
+        .replace("__WA_EDX__", wa_edx)
+        .replace("__WA_TOOLS__", wa_tools)
     )
 

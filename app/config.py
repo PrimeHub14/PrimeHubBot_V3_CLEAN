@@ -22,6 +22,7 @@ class Settings(BaseSettings):
     WELCOME_IMAGE_FILE_ID: str = ""
     META_PIXEL_ID: str = "2035067993878515"
     TELEGRAM_BOT_USERNAME: str = "PrimeHubUs_Bot"
+    WHATSAPP_NUMBER: str = "919867040500"
 
     # Loot Paglu supplier integration (only the mapped Prime Hub product uses this)
     LOOTPAGLU_API_KEY: str = "LootPaglu_a9deef3d11f71b579a28b0ad0fc9e24849a032eff709b395"

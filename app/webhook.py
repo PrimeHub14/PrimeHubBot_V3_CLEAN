@@ -269,6 +269,7 @@ def create_app(bot: Bot) -> web.Application:
             utm_source=utm_source,
             utm_campaign=utm_campaign,
             pixel_id=pixel_id,
+            whatsapp_number=settings.WHATSAPP_NUMBER,
         )
         return web.Response(
             text=html_content,
