@@ -11,7 +11,7 @@ from app.config import settings
 from app.db import repo
 from app.db.session import SessionLocal
 from app.i18n import tr
-from app.keyboards import order_history_kb, categories_kb, main_menu_kb, wallet_home_kb, product_kb, meta_gemini_landing_kb, meta_gemini_dual_kb
+from app.keyboards import order_history_kb, categories_kb, main_menu_kb, wallet_home_kb, product_kb, meta_gemini_landing_kb, meta_gemini_dual_kb, meta_coursera_dual_kb
 from app.services.loot_paglu import live_stock
 from app.utils.security import is_admin
 
@@ -85,6 +85,90 @@ async def _show_home(message: Message, state: FSMContext) -> None:
 async def start_command(message: Message, state: FSMContext) -> None:
     text = message.text or ""
     payload = text.split(maxsplit=1)[1].strip().lower() if len(text.split(maxsplit=1)) > 1 else ""
+
+    if payload in {"shop", "catalog", "store", "tools", "all"}:
+        await shop_command(message, state)
+        return
+
+    is_meta_coursera = bool(
+        payload
+        and (
+            "coursera" in payload
+            or "edx" in payload
+        )
+    )
+
+    if is_meta_coursera:
+        await state.clear()
+        await _register_user(message, source=payload)
+
+        async with SessionLocal() as session:
+            coursera_products = await repo.search_products(session, "Coursera", limit=10)
+            edx_products = await repo.search_products(session, "edX", limit=10)
+
+            coursera_prod = next(
+                (p for p in coursera_products if "coursera" in p.name.lower()),
+                coursera_products[0] if coursera_products else None,
+            )
+            edx_prod = next(
+                (p for p in edx_products if "edx" in p.name.lower()),
+                edx_products[0] if edx_products else None,
+            )
+
+        first_name = message.from_user.first_name if message.from_user else "friend"
+        safe_first_name = escape(first_name)
+
+        c_id = coursera_prod.id if coursera_prod else None
+        e_id = edx_prod.id if edx_prod else None
+
+        caption = (
+            f"🎓 <b>COURSERA &amp; EDX PREMIUM (12 MONTHS) — PRIMEHUB</b>\n"
+            f"<i>⚡ Instant Ready Private Account Delivery • 1-Month Warranty</i>\n\n"
+            f"Welcome, <b>{safe_first_name}</b>! Unlock world-class learning from Stanford, Google, Yale, IBM &amp; Meta:\n\n"
+            f"🏆 <b>Coursera Premium 12 Months (Org+) — ₹650</b>\n"
+            f"• <b>12 Months</b> of Coursera Premium access\n"
+            f"• <b>Private Ready Account</b> (dedicated Email &amp; Password)\n"
+            f"• <b>Certificates on Your Name</b> upon completion\n"
+            f"• <b>1-Month Replacement Warranty</b> included\n\n"
+            f"📘 <b>edX Premium Org+ 12 Months — ₹450</b>\n"
+            f"• <b>12 Months</b> private ready account (Email &amp; Password)\n"
+            f"• Premium courses + Certificates on your own name\n"
+            f"• <b>1-Month Replacement Warranty</b> included\n\n"
+            f"━━━━━━━━━━━━━━━━━━━\n"
+            f"🛍️ <i>We also stock ChatGPT Plus, Canva Pro, Cursor, Office 365, Udemy, YouTube &amp; 25+ tools!</i>\n\n"
+            f"👇 <i>Tap a plan below to pay via UPI (PhonePe, GPay, Paytm) or Crypto:</i>"
+        )
+
+        kb = meta_coursera_dual_kb(
+            coursera_id=c_id,
+            inr_coursera=650,
+            edx_id=e_id,
+            inr_edx=450,
+        )
+
+        sent = False
+        import os
+        local_static_img = os.path.join(os.path.dirname(os.path.dirname(__file__)), "static", "coursera_banner.jpg")
+        if os.path.exists(local_static_img):
+            from aiogram.types import FSInputFile
+            try:
+                if len(caption) <= 1024:
+                    await message.answer_photo(
+                        FSInputFile(local_static_img),
+                        caption=caption,
+                        reply_markup=kb,
+                        parse_mode="HTML",
+                    )
+                else:
+                    await message.answer_photo(FSInputFile(local_static_img))
+                    await message.answer(caption, reply_markup=kb, parse_mode="HTML")
+                sent = True
+            except Exception as exc:
+                logging.warning(f"Failed to send Coursera navigation photo ({exc}), falling back to text.")
+
+        if not sent:
+            await message.answer(caption, reply_markup=kb, parse_mode="HTML")
+        return
 
     is_meta_gemini = bool(
         payload
@@ -473,6 +557,27 @@ async def cb_gemini_guide(call: CallbackQuery):
     kb = InlineKeyboardMarkup(inline_keyboard=[
         [InlineKeyboardButton(text="💬 Need Help? Contact Live Support", callback_data="help:home")],
         [InlineKeyboardButton(text="🛍 Browse All Products", callback_data="shop")],
+    ])
+    await call.message.answer(guide_text, reply_markup=kb, parse_mode="HTML")
+
+
+@router.callback_query(F.data == "coursera_guide")
+async def cb_coursera_guide(call: CallbackQuery):
+    await call.answer()
+    guide_text = (
+        "🎓 <b>HOW YOUR COURSERA / EDX PRIVATE ACCOUNT WORKS</b>\n\n"
+        "1️⃣ <b>Instant Credentials Delivery:</b>\n"
+        "Right after payment via UPI or Crypto, this bot delivers your ready-to-use <b>Email &amp; Password</b>.\n\n"
+        "2️⃣ <b>100% Private Access:</b>\n"
+        "You receive a dedicated private account — nobody else shares your login or progress.\n\n"
+        "3️⃣ <b>Certificates on Your Own Name:</b>\n"
+        "Log in → Go to <b>Settings / Name Verification</b> → Enter your full name. Every course certificate you complete will display your name!\n\n"
+        "🛡️ <b>1-Month Warranty:</b>\n"
+        "Both <b>Coursera Premium 12 Months (₹650)</b> and <b>edX Premium Org+ 12 Months (₹450)</b> include a 1-month warranty with fast 24/7 support."
+    )
+    kb = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="🛍 Explore More Tools (ChatGPT, Canva...)", callback_data="shop")],
+        [InlineKeyboardButton(text="💬 Contact Live Support", callback_data="help:home")],
     ])
     await call.message.answer(guide_text, reply_markup=kb, parse_mode="HTML")
 

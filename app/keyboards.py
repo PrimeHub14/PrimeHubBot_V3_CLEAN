@@ -143,6 +143,39 @@ def meta_gemini_dual_kb(
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
+def meta_coursera_dual_kb(
+    coursera_id: int | None = None,
+    inr_coursera: int = 650,
+    edx_id: int | None = None,
+    inr_edx: int = 450,
+) -> InlineKeyboardMarkup:
+    rows = []
+    cb_coursera = f"paymenu:{coursera_id}:1" if coursera_id else "shop"
+    rows.append([
+        InlineKeyboardButton(
+            text=f"🎓 Buy Coursera Premium 12M — ₹{inr_coursera}",
+            callback_data=cb_coursera,
+        )
+    ])
+
+    cb_edx = f"paymenu:{edx_id}:1" if edx_id else "shop"
+    rows.append([
+        InlineKeyboardButton(
+            text=f"📘 Buy edX Premium Org+ 12M — ₹{inr_edx}",
+            callback_data=cb_edx,
+        )
+    ])
+
+    rows.append([
+        InlineKeyboardButton(text="🔥 Explore ChatGPT, Canva & 25+ Tools", callback_data="shop"),
+    ])
+    rows.append([
+        InlineKeyboardButton(text="📖 How Credentials Work", callback_data="coursera_guide"),
+        InlineKeyboardButton(text="💬 Live Support", callback_data="help:home"),
+    ])
+    return InlineKeyboardMarkup(inline_keyboard=rows)
+
+
 
 def quantity_kb(product_id: int, quantity: int) -> InlineKeyboardMarkup:
     quantity = max(1, int(quantity))

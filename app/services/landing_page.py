@@ -1389,3 +1389,1084 @@ def render_gemini_bridge_html(
 </body>
 </html>
 """
+
+
+def _build_pixel_snippet(effective_pixel: str, content_name: str, category: str, value: float) -> str:
+    if effective_pixel:
+        esc_pixel = html.escape(effective_pixel)
+        return f"""
+    <!-- Meta Pixel Code -->
+    <script>
+    !function(f,b,e,v,n,t,s)
+    {{if(f.fbq)return;n=f.fbq=function(){{n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)}};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '{esc_pixel}');
+    fbq('track', 'PageView');
+    fbq('track', 'ViewContent', {{
+      content_name: '{html.escape(content_name)}',
+      content_category: '{html.escape(category)}',
+      value: {value:.2f},
+      currency: 'INR'
+    }});
+    </script>
+    <noscript><img height="1" width="1" style="display:none"
+    src="https://www.facebook.com/tr?id={esc_pixel}&ev=PageView&noscript=1"
+    /></noscript>
+    <!-- End Meta Pixel Code -->
+        """
+    return """
+    <script>
+    window.fbq = function() { console.log('[Meta Pixel]', arguments); };
+    </script>
+    """
+
+
+def render_coursera_bridge_html(
+    bot_username: str,
+    utm_source: str = "meta",
+    utm_campaign: str = "coursera",
+    pixel_id: str | None = None,
+) -> str:
+    effective_bot = bot_username or settings.TELEGRAM_BOT_USERNAME or "PrimeHubUs_Bot"
+    effective_pixel = pixel_id or settings.META_PIXEL_ID or "2035067993878515"
+    esc_bot = html.escape(effective_bot)
+
+    deep_coursera = f"tg://resolve?domain={esc_bot}&start=meta_coursera_650"
+    web_coursera = f"https://t.me/{esc_bot}?start=meta_coursera_650"
+
+    deep_edx = f"tg://resolve?domain={esc_bot}&start=meta_edx_450"
+    web_edx = f"https://t.me/{esc_bot}?start=meta_edx_450"
+
+    deep_shop = f"tg://resolve?domain={esc_bot}&start=shop"
+    web_shop = f"https://t.me/{esc_bot}?start=shop"
+
+    pixel_code = _build_pixel_snippet(
+        effective_pixel,
+        content_name="Coursera Premium 12 Months & edX Premium Org+ 12 Months",
+        category="Online Learning & Certifications",
+        value=650.00,
+    )
+
+    template = """<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Coursera Premium 12 Months (Rs 650) & edX Premium Org+ 12 Months (Rs 450) — PrimeHub</title>
+  <meta name="description" content="Get Coursera Premium 12 Months (Org+) for Rs 650 or edX Premium Org+ 12 Months for Rs 450. Ready private account with dedicated email & password, certificates on your name, and 1 month warranty.">
+  <meta property="og:title" content="Coursera Premium 12 Months — Rs 650 | edX Premium Org+ 12M — Rs 450">
+  <meta property="og:description" content="Private ready-to-use account with dedicated email & password, certificates on your name, and 1 month warranty. Explore AI, Design & Productivity tools inside PrimeHub Store.">
+  <meta property="og:image" content="https://primehubbotv3clean-production.up.railway.app/coursera-banner.jpg">
+  <meta property="og:type" content="product">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://primehubbotv3clean-production.up.railway.app/coursera-banner.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  __PIXEL_CODE__
+  <style>
+    :root {
+      --bg: #040814;
+      --surface: rgba(13, 21, 38, 0.92);
+      --border: rgba(56, 189, 248, 0.24);
+      --coursera-blue: #0056d2;
+      --coursera-glow: #38bdf8;
+      --edx-rose: #d946ef;
+      --gold: #facc15;
+      --green: #10b981;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background: radial-gradient(circle at 50% 0%, #0f295c 0%, #070d1d 48%, #03060f 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 12px 115px;
+      overflow-x: hidden;
+    }
+    .container {
+      max-width: 620px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Top Header */
+    .brand-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding: 4px 2px;
+    }
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+      color: #fff;
+    }
+    .brand-crown {
+      background: linear-gradient(135deg, #facc15, #f59e0b);
+      color: #090d16;
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+      padding: 5px 10px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 8px #10b981;
+      animation: pulse 1.6s infinite;
+    }
+    @keyframes pulse {
+      0% { transform: scale(0.95); opacity: 0.85; }
+      50% { transform: scale(1.3); opacity: 1; }
+      100% { transform: scale(0.95); opacity: 0.85; }
+    }
+
+    /* Banner */
+    .hero-banner {
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1.5px solid rgba(56, 189, 248, 0.35);
+      box-shadow: 0 18px 40px -12px rgba(0, 86, 210, 0.5);
+      margin-bottom: 14px;
+      background: #0a1124;
+    }
+    .hero-banner img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Urgency Strip */
+    .urgency-bar {
+      background: linear-gradient(90deg, rgba(0, 86, 210, 0.28), rgba(16, 185, 129, 0.16));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .urgency-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #e0f2fe;
+    }
+    .urgency-right {
+      color: var(--gold);
+      white-space: nowrap;
+      font-weight: 800;
+    }
+
+    /* Section Titles */
+    .section-head {
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .section-head h1 {
+      font-size: 22px;
+      font-weight: 900;
+      line-height: 1.25;
+      margin-bottom: 6px;
+      background: linear-gradient(to right, #ffffff, #bae6fd);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .section-head p {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    /* Plan Cards */
+    .plan-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 16px;
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 12px 30px -14px rgba(0, 0, 0, 0.7);
+    }
+    .plan-card.coursera-card {
+      border-color: rgba(56, 189, 248, 0.55);
+      background: linear-gradient(160deg, rgba(0, 86, 210, 0.22) 0%, rgba(11, 18, 36, 0.96) 55%);
+    }
+    .plan-card.edx-card {
+      border-color: rgba(217, 70, 239, 0.42);
+      background: linear-gradient(160deg, rgba(162, 28, 175, 0.16) 0%, rgba(11, 18, 36, 0.96) 55%);
+    }
+    .plan-top-badge {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 99px;
+      margin-bottom: 10px;
+    }
+    .badge-coursera {
+      background: linear-gradient(90deg, #facc15, #f59e0b);
+      color: #090d16;
+    }
+    .badge-edx {
+      background: rgba(217, 70, 239, 0.18);
+      border: 1px solid rgba(232, 121, 249, 0.45);
+      color: #f5d0fe;
+    }
+
+    .plan-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .plan-title {
+      font-size: 19px;
+      font-weight: 900;
+      color: #fff;
+      line-height: 1.25;
+    }
+    .plan-sub {
+      font-size: 12.5px;
+      color: #cbd5e1;
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+    .price-box {
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .price-old {
+      font-size: 12px;
+      color: #94a3b8;
+      text-decoration: line-through;
+      font-weight: 600;
+    }
+    .price-now {
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--gold);
+      line-height: 1.05;
+    }
+    .price-period {
+      font-size: 11px;
+      color: #7dd3fc;
+      font-weight: 700;
+    }
+
+    .uni-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .uni-chip {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+
+    .spec-box {
+      background: rgba(2, 6, 23, 0.52);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 12px;
+      padding: 12px 13px;
+      margin-bottom: 14px;
+    }
+    .spec-heading {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #7dd3fc;
+      margin-bottom: 8px;
+    }
+    .edx-card .spec-heading {
+      color: #f0abfc;
+    }
+    .spec-desc {
+      font-size: 12.5px;
+      color: #e2e8f0;
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+    .feature-list {
+      list-style: none;
+      display: grid;
+      gap: 7px;
+    }
+    .feature-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 13px;
+      color: #f1f5f9;
+      line-height: 1.4;
+    }
+    .chk {
+      color: #10b981;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .access-note {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px dashed rgba(16, 185, 129, 0.45);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 12px;
+      color: #a7f3d0;
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+
+    /* CTA Buttons */
+    .cta-btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 15px;
+      font-weight: 900;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .cta-btn:active {
+      transform: scale(0.98);
+    }
+    .cta-coursera {
+      background: linear-gradient(135deg, #0056d2 0%, #2563eb 55%, #0284c7 100%);
+      box-shadow: 0 10px 24px -6px rgba(37, 99, 235, 0.65);
+      border: 1px solid rgba(125, 211, 252, 0.45);
+    }
+    .cta-edx {
+      background: linear-gradient(135deg, #9333ea 0%, #c026d3 100%);
+      box-shadow: 0 10px 24px -6px rgba(192, 38, 211, 0.5);
+      border: 1px solid rgba(240, 171, 252, 0.4);
+    }
+    .cta-subline {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 8px;
+      font-weight: 600;
+    }
+
+    /* Curiosity Discovery Showcase */
+    .discovery-box {
+      background: linear-gradient(165deg, rgba(30, 41, 59, 0.72), rgba(10, 15, 30, 0.95));
+      border: 1.5px solid rgba(250, 204, 21, 0.35);
+      border-radius: 18px;
+      padding: 18px 15px;
+      margin: 18px 0;
+    }
+    .discovery-title {
+      font-size: 17px;
+      font-weight: 900;
+      color: #fff;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .discovery-sub {
+      font-size: 12.5px;
+      color: #cbd5e1;
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+    .cat-block {
+      margin-bottom: 12px;
+    }
+    .cat-label {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--gold);
+      margin-bottom: 7px;
+    }
+    .tool-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .tool-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      color: #f8fafc;
+      padding: 7px 10px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+    .tool-pill:hover {
+      border-color: var(--coursera-glow);
+      background: rgba(0, 86, 210, 0.24);
+      transform: translateY(-1px);
+    }
+    .tool-pill .arrow {
+      color: var(--coursera-glow);
+      font-size: 11px;
+    }
+    .cta-store {
+      margin-top: 10px;
+      background: linear-gradient(135deg, #f59e0b, #eab308);
+      color: #090d16;
+      box-shadow: 0 8px 20px -6px rgba(245, 158, 11, 0.55);
+    }
+
+    /* Steps Section */
+    .steps-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .steps-title {
+      font-size: 16px;
+      font-weight: 900;
+      margin-bottom: 12px;
+      color: #fff;
+    }
+    .step-row {
+      display: flex;
+      gap: 11px;
+      margin-bottom: 11px;
+    }
+    .step-row:last-child {
+      margin-bottom: 0;
+    }
+    .step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+      font-size: 13px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .step-text strong {
+      display: block;
+      font-size: 13.5px;
+      color: #fff;
+      margin-bottom: 2px;
+    }
+    .step-text span {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    /* Reviews */
+    .reviews-grid {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .review-card {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .review-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 5px;
+      color: #fff;
+    }
+    .stars {
+      color: var(--gold);
+    }
+    .review-body {
+      font-size: 12.5px;
+      color: #cbd5e1;
+      line-height: 1.45;
+    }
+
+    /* FAQ */
+    .faq-list {
+      display: grid;
+      gap: 9px;
+      margin-bottom: 20px;
+    }
+    .faq-item {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 12px;
+      padding: 12px 14px;
+      cursor: pointer;
+    }
+    .faq-q {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .faq-a {
+      display: none;
+      margin-top: 8px;
+      font-size: 12.5px;
+      color: #cbd5e1;
+      line-height: 1.5;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+      padding-top: 8px;
+    }
+    .faq-item.active .faq-a {
+      display: block;
+    }
+    .faq-item.active .faq-icon {
+      transform: rotate(45deg);
+    }
+    .faq-icon {
+      color: var(--coursera-glow);
+      font-size: 17px;
+      font-weight: 800;
+      transition: transform 0.2s;
+    }
+
+    /* Sticky Bottom Bar */
+    .sticky-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(4, 8, 20, 0.95);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 10px 12px;
+      z-index: 999;
+      display: flex;
+      justify-content: center;
+      transform: translateY(100%);
+      transition: transform 0.25s ease;
+    }
+    .sticky-bar.visible {
+      transform: translateY(0);
+    }
+    .sticky-inner {
+      max-width: 620px;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .sticky-btn {
+      padding: 11px 10px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 900;
+      text-align: center;
+      text-decoration: none;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .sticky-coursera {
+      background: linear-gradient(135deg, #0056d2, #2563eb);
+    }
+    .sticky-edx {
+      background: linear-gradient(135deg, #9333ea, #c026d3);
+    }
+
+    /* Social Proof Toast */
+    .buyer-toast {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      border-radius: 12px;
+      padding: 9px 13px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      font-size: 11.5px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      transform: translateY(-16px);
+      pointer-events: none;
+      transition: all 0.3s ease;
+    }
+    .buyer-toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .toast-sub {
+      color: #6ee7b7;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="buyer-toast" id="buyerToast">
+    <span>🎓</span>
+    <div id="toastText"></div>
+  </div>
+
+  <div class="container">
+    <!-- Top Brand Header -->
+    <div class="brand-header">
+      <div class="brand-logo">
+        <div class="brand-crown">👑</div>
+        <span>PrimeHub Store</span>
+      </div>
+      <div class="live-pill">
+        <span class="pulse-dot"></span>
+        IN STOCK • INSTANT DELIVERY
+      </div>
+    </div>
+
+    <!-- Official Creative Banner -->
+    <div class="hero-banner">
+      <img src="/coursera-banner.jpg" alt="Coursera Premium 12 Months Official Banner">
+    </div>
+
+    <!-- Urgency / Stock Counter -->
+    <div class="urgency-bar" id="mainUrgency">
+      <div class="urgency-left">
+        <span>⚡</span>
+        <span>Ready Private Accounts Stock: <strong id="stockCount">148</strong> left</span>
+      </div>
+      <div class="urgency-right">⏳ Limited Offer</div>
+    </div>
+
+    <!-- Headline -->
+    <div class="section-head">
+      <h1>Learn From World-Class Universities &amp; Top Tech Giants</h1>
+      <p>Private ready-to-use accounts with dedicated Email &amp; Password &bull; Certificates on your own name &bull; 1-Month Warranty</p>
+    </div>
+
+    <!-- PLAN 1: COURSERA PREMIUM 12 MONTHS -->
+    <div class="plan-card coursera-card">
+      <span class="plan-top-badge badge-coursera">🔥 MOST POPULAR • BEST VALUE</span>
+      <div class="plan-header">
+        <div>
+          <div class="plan-title">Coursera Premium 12 Months</div>
+          <div class="plan-sub">Org+ Subscription &bull; Private Ready Account (Email &amp; Password)</div>
+        </div>
+        <div class="price-box">
+          <div class="price-old">₹33,000/yr</div>
+          <div class="price-now">Rs 650</div>
+          <div class="price-period">12 Months Full Access</div>
+        </div>
+      </div>
+
+      <div class="uni-strip">
+        <span class="uni-chip">🏛️ Stanford</span>
+        <span class="uni-chip">🔍 Google</span>
+        <span class="uni-chip">🎓 Yale</span>
+        <span class="uni-chip">💻 IBM</span>
+        <span class="uni-chip">🏫 Univ. of Michigan</span>
+        <span class="uni-chip">♾️ Meta</span>
+      </div>
+
+      <div class="spec-box">
+        <div class="spec-heading">📋 Details &amp; Specifications</div>
+        <p class="spec-desc">
+          Get 12 months of Coursera Premium access with <strong>Org+</strong> and unlock a wide range of learning opportunities from leading universities and companies and <strong>1 month warranty</strong>.
+        </p>
+        <div class="spec-heading">⭐ Features Included</div>
+        <ul class="feature-list">
+          <li><span class="chk">✔</span> <span><strong>12 months</strong> of Coursera Premium access</span></li>
+          <li><span class="chk">✔</span> <span><strong>Private account</strong> with dedicated email and password</span></li>
+          <li><span class="chk">✔</span> <span>Access to <strong>premium courses</strong> and learning content</span></li>
+          <li><span class="chk">✔</span> <span><strong>Certificates available</strong> upon successful course completion <strong>on your name</strong></span></li>
+          <li><span class="chk">✔</span> <span>Learn from leading universities and companies</span></li>
+          <li><span class="chk">✔</span> <span>Learn anytime and at your own pace</span></li>
+          <li><span class="chk">✔</span> <span>Suitable for professional development, career growth, and skill enhancement</span></li>
+        </ul>
+      </div>
+
+      <div class="access-note">
+        🔐 <strong>Access Details:</strong> A ready-to-use private account will be provided with the required login credentials immediately after payment. Special pricing available for a limited time.
+      </div>
+
+      <a href="__WEB_COURSERA__" class="cta-btn cta-coursera" onclick="openPlan(event, 'coursera')">
+        🎓 Buy Coursera Premium 12 Months — Rs 650
+      </a>
+      <div class="cta-subline">⚡ Pay via UPI (PhonePe, GPay, Paytm) / Crypto &bull; Auto-delivered in Telegram</div>
+    </div>
+
+    <!-- PLAN 2: EDX PREMIUM ORG+ 12 MONTHS -->
+    <div class="plan-card edx-card">
+      <span class="plan-top-badge badge-edx">📘 PARTNER OFFER • CAREER UPGRADE</span>
+      <div class="plan-header">
+        <div>
+          <div class="plan-title">edX Premium Org+ 12 Months</div>
+          <div class="plan-sub">Private Ready Account &bull; Dedicated Email &amp; Password</div>
+        </div>
+        <div class="price-box">
+          <div class="price-old">₹25,000/yr</div>
+          <div class="price-now">Rs 450</div>
+          <div class="price-period">12 Months Full Access</div>
+        </div>
+      </div>
+
+      <div class="spec-box">
+        <div class="spec-heading">📋 Details &amp; Specifications</div>
+        <p class="spec-desc">
+          Get 12 months of edX Premium access with <strong>Org+</strong> and unlock verified university programs and industry certifications with <strong>1 month warranty</strong>.
+        </p>
+        <ul class="feature-list">
+          <li><span class="chk">✔</span> <span><strong>12 months</strong> of edX Premium Org+ access</span></li>
+          <li><span class="chk">✔</span> <span><strong>Private account</strong> with dedicated email and password</span></li>
+          <li><span class="chk">✔</span> <span>Access to premium courses and learning content</span></li>
+          <li><span class="chk">✔</span> <span><strong>Certificates available</strong> upon successful course completion <strong>on your name</strong></span></li>
+          <li><span class="chk">✔</span> <span>Learn from top global universities &amp; companies at your own pace</span></li>
+        </ul>
+      </div>
+
+      <a href="__WEB_EDX__" class="cta-btn cta-edx" onclick="openPlan(event, 'edx')">
+        📘 Buy edX Premium Org+ 12 Months — Rs 450
+      </a>
+      <div class="cta-subline">⚡ Instant Login Credentials Delivered &bull; 1-Month Replacement Warranty</div>
+    </div>
+
+    <!-- CURIOSITY / MORE TOOLS & CATEGORIES SHOWCASE -->
+    <div class="discovery-box">
+      <div class="discovery-title">🛍️ Explore More Tools Inside PrimeHub Store</div>
+      <p class="discovery-sub">
+        Looking for AI, Coding, Design, or Streaming subscriptions at wholesale rates? Tap any tool below to check live stock &amp; exclusive prices inside our Telegram Bot:
+      </p>
+
+      <div class="cat-block">
+        <div class="cat-label">🤖 AI &amp; Developer Power Tools</div>
+        <div class="tool-pills">
+          <a href="https://t.me/__ESC_BOT__?start=chatgpt" class="tool-pill" onclick="openTool(event, 'chatgpt', 'ChatGPT Plus')">ChatGPT Plus <span class="arrow">↗</span></a>
+          <a href="https://t.me/__ESC_BOT__?start=claude" class="tool-pill" onclick="openTool(event, 'claude', 'Claude AI')">Claude Pro / API <span class="arrow">↗</span></a>
+          <a href="https://t.me/__ESC_BOT__?start=cursor" class="tool-pill" onclick="openTool(event, 'cursor', 'Cursor Pro')">Cursor Pro <span class="arrow">↗</span></a>
+          <a href="https://t.me/__ESC_BOT__?start=gemini" class="tool-pill" onclick="openTool(event, 'gemini', 'Gemini AI Plus 6M')">Gemini AI Plus 6M <span class="arrow">↗</span></a>
+          <a href="https://t.me/__ESC_BOT__?start=lovable" class="tool-pill" onclick="openTool(event, 'lovable', 'Lovable & Manus')">Lovable &amp; Manus <span class="arrow">↗</span></a>
+          <a href="https://t.me/__ESC_BOT__?start=elevenlabs" class="tool-pill" onclick="openTool(event, 'elevenlabs', 'ElevenLabs')">ElevenLabs <span class="arrow">↗</span></a>
+        </div>
+      </div>
+
+      <div class="cat-block">
+        <div class="cat-label">🎨 Design, Office &amp; Productivity</div>
+        <div class="tool-pills">
+          <a href="https://t.me/__ESC_BOT__?start=canva" class="tool-pill" onclick="openTool(event, 'canva', 'Canva Pro')">Canva Pro (Private / Admin) <span class="arrow">↗</span></a>
+          <a href="https://t.me/__ESC_BOT__?start=figma" class="tool-pill" onclick="openTool(event, 'figma', 'Figma Pro Edu')">Figma Pro Edu <span class="arrow">↗</span></a>
+          <a href="https://t.me/__ESC_BOT__?start=office" class="tool-pill" onclick="openTool(event, 'office', 'Microsoft Office 365')">Microsoft Office 365 <span class="arrow">↗</span></a>
+          <a href="https://t.me/__ESC_BOT__?start=notion" class="tool-pill" onclick="openTool(event, 'notion', 'Notion Plus')">Notion Plus <span class="arrow">↗</span></a>
+          <a href="https://t.me/__ESC_BOT__?start=ilovepdf" class="tool-pill" onclick="openTool(event, 'ilovepdf', 'iLovePDF Premium')">iLovePDF Premium <span class="arrow">↗</span></a>
+          <a href="https://t.me/__ESC_BOT__?start=windows" class="tool-pill" onclick="openTool(event, 'windows', 'Windows 11 Pro')">Windows 11 Pro Key <span class="arrow">↗</span></a>
+        </div>
+      </div>
+
+      <div class="cat-block">
+        <div class="cat-label">🎓 Learning, Streaming &amp; Privacy VPNs</div>
+        <div class="tool-pills">
+          <a href="https://t.me/__ESC_BOT__?start=udemy" class="tool-pill" onclick="openTool(event, 'udemy', 'Udemy Personal Plan')">Udemy Personal <span class="arrow">↗</span></a>
+          <a href="https://t.me/__ESC_BOT__?start=duolingo" class="tool-pill" onclick="openTool(event, 'duolingo', 'Duolingo Super')">Duolingo Super 12M <span class="arrow">↗</span></a>
+          <a href="https://t.me/__ESC_BOT__?start=youtube" class="tool-pill" onclick="openTool(event, 'youtube', 'YouTube Premium')">YouTube Premium <span class="arrow">↗</span></a>
+          <a href="https://t.me/__ESC_BOT__?start=spotify" class="tool-pill" onclick="openTool(event, 'spotify', 'Spotify Premium')">Spotify Premium <span class="arrow">↗</span></a>
+          <a href="https://t.me/__ESC_BOT__?start=nordvpn" class="tool-pill" onclick="openTool(event, 'nordvpn', 'NordVPN & Surfshark')">NordVPN / Surfshark <span class="arrow">↗</span></a>
+        </div>
+      </div>
+
+      <a href="__WEB_SHOP__" class="cta-btn cta-store" onclick="openTool(event, 'shop', 'Browse All PrimeHub Products')">
+        ✨ Open Full PrimeHub Catalog (25+ Digital Tools)
+      </a>
+    </div>
+
+    <!-- HOW IT WORKS -->
+    <div class="steps-card">
+      <div class="steps-title">⚡ How Instant Delivery Works</div>
+      <div class="step-row">
+        <div class="step-num">1</div>
+        <div class="step-text">
+          <strong>Select Coursera (Rs 650) or edX (Rs 450)</strong>
+          <span>Tap the Buy button to open our verified Telegram Bot (@__ESC_BOT__) and pay safely via UPI, PhonePe, GPay, Paytm, or Crypto.</span>
+        </div>
+      </div>
+      <div class="step-row">
+        <div class="step-num">2</div>
+        <div class="step-text">
+          <strong>Receive Your Ready Email &amp; Password</strong>
+          <span>As soon as payment confirms, the bot sends your dedicated private login credentials automatically.</span>
+        </div>
+      </div>
+      <div class="step-row">
+        <div class="step-num">3</div>
+        <div class="step-text">
+          <strong>Set Your Name &amp; Earn Certificates</strong>
+          <span>Log in, update your profile name inside Account Settings so every course certificate prints with your full name, and start learning!</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- STUDENT & PRO REVIEWS -->
+    <div class="reviews-grid">
+      <div class="review-card">
+        <div class="review-top">
+          <span>Arjun Nair &bull; Data Science Learner</span>
+          <span class="stars">★★★★★</span>
+        </div>
+        <div class="review-body">
+          "Paid Rs 650 via UPI and got the Coursera email &amp; password within 30 seconds in Telegram. Enrolled in Google Data Analytics and IBM AI courses immediately. Best value!"
+        </div>
+      </div>
+      <div class="review-card">
+        <div class="review-top">
+          <span>Sneha Patel &bull; MBA Student, Pune</span>
+          <span class="stars">★★★★★</span>
+        </div>
+        <div class="review-body">
+          "Bought both Coursera 12M and edX Org+ 12M. Completely private logins, no sharing issues, and my certificate came out with my own full name. Also grabbed Canva Pro from the bot!"
+        </div>
+      </div>
+    </div>
+
+    <!-- FAQ -->
+    <div class="faq-list">
+      <div class="faq-item active" onclick="toggleFaq(this)">
+        <div class="faq-q">
+          <span>Will my certificates show my own name?</span>
+          <span class="faq-icon">+</span>
+        </div>
+        <div class="faq-a">
+          Yes! After logging in with the dedicated email &amp; password provided, simply enter your full name in the profile/verification settings and every completed course certificate will carry your name.
+        </div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-q">
+          <span>Is this a private account or shared with others?</span>
+          <span class="faq-icon">+</span>
+        </div>
+        <div class="faq-a">
+          100% private! You receive a dedicated email and password assigned strictly to your order so your course progress, grades, and certificates stay completely yours.
+        </div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-q">
+          <span>What is covered under the 1-Month Warranty?</span>
+          <span class="faq-icon">+</span>
+        </div>
+        <div class="faq-a">
+          Both Coursera Premium 12 Months (Rs 650) and edX Premium Org+ 12 Months (Rs 450) come with a 1-month warranty. If any Org+ access issue occurs within the warranty window, our 24/7 support team in @__ESC_BOT__ replaces or restores it immediately.
+        </div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-q">
+          <span>How do I check other tools like ChatGPT, Canva, or Office 365?</span>
+          <span class="faq-icon">+</span>
+        </div>
+        <div class="faq-a">
+          Simply tap any tool badge above or click "Open Full PrimeHub Catalog" to launch @__ESC_BOT__ and browse all live deals with automated UPI delivery.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STICKY BOTTOM DUAL CTA -->
+  <div class="sticky-bar" id="stickyBar">
+    <div class="sticky-inner">
+      <a href="__WEB_COURSERA__" class="sticky-btn sticky-coursera" onclick="openPlan(event, 'coursera')">
+        🎓 Coursera 12M &bull; Rs 650
+      </a>
+      <a href="__WEB_EDX__" class="sticky-btn sticky-edx" onclick="openPlan(event, 'edx')">
+        📘 edX 12M &bull; Rs 450
+      </a>
+    </div>
+  </div>
+
+  <script>
+    // Dynamic stock counter (stays realistic between 135 and 215)
+    (function() {
+      const el = document.getElementById('stockCount');
+      if (el) {
+        const count = Math.floor(Math.random() * (215 - 135 + 1)) + 135;
+        el.textContent = count;
+      }
+    })();
+
+    function toggleFaq(el) {
+      el.classList.toggle('active');
+    }
+
+    const stickyBar = document.getElementById('stickyBar');
+    const mainUrgency = document.getElementById('mainUrgency');
+    window.addEventListener('scroll', function() {
+      if (mainUrgency && stickyBar) {
+        const rect = mainUrgency.getBoundingClientRect();
+        if (rect.bottom < 40) {
+          stickyBar.classList.add('visible');
+        } else {
+          stickyBar.classList.remove('visible');
+        }
+      }
+    });
+
+    const buyers = [
+      { name: "Rohan V. (Bangalore)", item: "Coursera Premium 12M (Rs 650)", time: "2m ago" },
+      { name: "Anjali K. (Mumbai)", item: "edX Premium Org+ 12M (Rs 450)", time: "5m ago" },
+      { name: "Karthik M. (Hyderabad)", item: "Coursera Premium 12M (Rs 650)", time: "7m ago" },
+      { name: "Divya S. (Delhi)", item: "Coursera 12M + Canva Pro", time: "10m ago" },
+      { name: "Pranav T. (Pune)", item: "edX Premium Org+ 12M (Rs 450)", time: "14m ago" }
+    ];
+    let toastIdx = 0;
+    const buyerToast = document.getElementById('buyerToast');
+    const toastText = document.getElementById('toastText');
+    function showToast() {
+      if (!buyerToast || !toastText) return;
+      const b = buyers[toastIdx % buyers.length];
+      toastText.innerHTML = "<strong>" + b.name + "</strong><div class='toast-sub'>Activated " + b.item + " &bull; " + b.time + "</div>";
+      buyerToast.classList.add('show');
+      setTimeout(function() {
+        buyerToast.classList.remove('show');
+      }, 3800);
+      toastIdx++;
+    }
+    setTimeout(function() {
+      showToast();
+      setInterval(showToast, 9500);
+    }, 2400);
+
+    function redirectToTelegram(deepLink, webFallback) {
+      let fallbackTimer = setTimeout(function() {
+        window.location.href = webFallback;
+      }, 500);
+      window.addEventListener('blur', function() {
+        clearTimeout(fallbackTimer);
+      });
+      window.location.href = deepLink;
+    }
+
+    function openPlan(e, plan) {
+      if (e && e.preventDefault) e.preventDefault();
+      const isCoursera = plan === 'coursera';
+      const planName = isCoursera ? 'Coursera Premium 12 Months (Org+)' : 'edX Premium Org+ 12 Months';
+      const planValue = isCoursera ? 650.00 : 450.00;
+      const deepLink = isCoursera ? "__DEEP_COURSERA__" : "__DEEP_EDX__";
+      const webFallback = isCoursera ? "__WEB_COURSERA__" : "__WEB_EDX__";
+
+      try {
+        if (typeof fbq === 'function') {
+          fbq('track', 'Lead', {
+            content_name: planName,
+            content_category: 'Education & Certifications',
+            value: planValue,
+            currency: 'INR'
+          });
+          fbq('track', 'InitiateCheckout', {
+            content_name: planName,
+            value: planValue,
+            currency: 'INR'
+          });
+        }
+      } catch(err) {}
+      redirectToTelegram(deepLink, webFallback);
+    }
+
+    function openTool(e, slug, label) {
+      if (e && e.preventDefault) e.preventDefault();
+      const deepLink = "tg://resolve?domain=__ESC_BOT__&start=" + encodeURIComponent(slug);
+      const webFallback = "https://t.me/__ESC_BOT__?start=" + encodeURIComponent(slug);
+      try {
+        if (typeof fbq === 'function') {
+          fbq('track', 'ViewContent', {
+            content_name: label,
+            content_category: 'Store Discovery'
+          });
+        }
+      } catch(err) {}
+      redirectToTelegram(deepLink, webFallback);
+    }
+  </script>
+</body>
+</html>
+"""
+
+    return (
+        template
+        .replace("__PIXEL_CODE__", pixel_code)
+        .replace("__ESC_BOT__", esc_bot)
+        .replace("__DEEP_COURSERA__", deep_coursera)
+        .replace("__WEB_COURSERA__", web_coursera)
+        .replace("__DEEP_EDX__", deep_edx)
+        .replace("__WEB_EDX__", web_edx)
+        .replace("__DEEP_SHOP__", deep_shop)
+        .replace("__WEB_SHOP__", web_shop)
+    )
+

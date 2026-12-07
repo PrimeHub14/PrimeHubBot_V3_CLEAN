@@ -28,15 +28,18 @@ async def meta_lead_recovery_worker(bot: Bot) -> None:
         try:
             now = datetime.now(timezone.utc)
             async with SessionLocal() as session:
-                # 1. Look up active Gemini products for direct payment buttons
+                # 1. Look up active products for direct payment buttons
+                coursera_products = await repo.search_products(session, "Coursera", limit=5)
+                edx_products = await repo.search_products(session, "edX", limit=5)
                 gemini_products = await repo.search_products(session, "Gemini", limit=10)
-                product_12m = next(
-                    (
-                        p for p in gemini_products
-                        if "gemini" in p.name.lower()
-                        and ("12" in p.name.lower() or "pro" in p.name.lower() or "year" in p.name.lower())
-                    ),
-                    None,
+
+                coursera_prod = next(
+                    (p for p in coursera_products if "coursera" in p.name.lower()),
+                    coursera_products[0] if coursera_products else None,
+                )
+                edx_prod = next(
+                    (p for p in edx_products if "edx" in p.name.lower()),
+                    edx_products[0] if edx_products else None,
                 )
                 product_6m = next(
                     (
@@ -44,14 +47,11 @@ async def meta_lead_recovery_worker(bot: Bot) -> None:
                         if "gemini" in p.name.lower()
                         and ("6" in p.name.lower() or "plus" in p.name.lower())
                     ),
-                    None,
+                    gemini_products[0] if gemini_products else None,
                 )
-                if not product_12m and gemini_products:
-                    product_12m = gemini_products[0]
-                if not product_6m and len(gemini_products) > 1:
-                    product_6m = gemini_products[1]
 
-                p12_id = product_12m.id if product_12m else None
+                coursera_id = coursera_prod.id if coursera_prod else None
+                edx_id = edx_prod.id if edx_prod else None
                 p6_id = product_6m.id if product_6m else None
 
                 # 2. Check 1-hour abandoned leads (Step 0 -> Step 1)
@@ -60,25 +60,48 @@ async def meta_lead_recovery_worker(bot: Bot) -> None:
 
                 for lead in leads_1h:
                     name = escape(lead.first_name or "there")
-                    text = (
-                        f"👋 <b>Hey {name}, noticed you were checking out Google Gemini AI plans!</b>\n\n"
-                        "Did you have any questions about activation or need help with payment?\n\n"
-                        "⚡ <b>Available Official Plans:</b>\n"
-                        "• <b>Gemini AI Plus 6 Months — ₹249</b> (No Card Needed, 400GB + 250 Flow Credits)\n"
-                        "• <b>Gemini AI Pro 12 Months — ₹599</b> (5TB Storage + 1,000 Flow Credits + Antigravity)\n\n"
-                        "🛡️ <i>Includes 2-Hour Hold Link Warranty & 7-Day Warranty After Activation!</i>\n"
-                        "⚠️ <i>Works strictly on fresh/clean Gmail accounts.</i>"
-                    )
+                    src = (lead.source or "").lower()
+                    is_edu_lead = "coursera" in src or "edx" in src
 
-                    buttons = []
-                    if p12_id:
-                        buttons.append([InlineKeyboardButton(text="🚀 Buy Gemini Pro 12M — ₹599", callback_data=f"paymenu:{p12_id}:1")])
-                    if p6_id:
-                        buttons.append([InlineKeyboardButton(text="⚡ Buy Gemini Plus 6M (No Card) — ₹249", callback_data=f"paymenu:{p6_id}:1")])
-                    buttons.append([
-                        InlineKeyboardButton(text="💬 Talk to Live Support", callback_data="help:home"),
-                        InlineKeyboardButton(text="🛍 View All Plans", callback_data="shop"),
-                    ])
+                    if is_edu_lead:
+                        text = (
+                            f"👋 <b>Hey {name}, noticed you checked out Coursera &amp; edX 12-Month Plans!</b>\n\n"
+                            "Still deciding or have questions before ordering?\n\n"
+                            "🎓 <b>Coursera Premium 12 Months (Org+) — ₹650</b>\n"
+                            "• Private ready account (dedicated Email &amp; Password)\n"
+                            "• Certificates on your own name + 1-Month Warranty\n\n"
+                            "📘 <b>edX Premium Org+ 12 Months — ₹450</b>\n"
+                            "• Dedicated private credentials + 1-Month Warranty\n\n"
+                            "🛍️ <i>Also check our store for ChatGPT Plus, Canva Pro, Cursor &amp; more!</i>"
+                        )
+                        buttons = []
+                        if coursera_id:
+                            buttons.append([InlineKeyboardButton(text="🎓 Buy Coursera 12M — ₹650", callback_data=f"paymenu:{coursera_id}:1")])
+                        if edx_id:
+                            buttons.append([InlineKeyboardButton(text="📘 Buy edX Org+ 12M — ₹450", callback_data=f"paymenu:{edx_id}:1")])
+                        buttons.append([
+                            InlineKeyboardButton(text="💬 Talk to Live Support", callback_data="help:home"),
+                            InlineKeyboardButton(text="🛍 Explore All Tools", callback_data="shop"),
+                        ])
+                    else:
+                        text = (
+                            f"👋 <b>Hey {name}, noticed you checked out PrimeHub Digital Plans!</b>\n\n"
+                            "Did you have any questions about activation or need help with payment?\n\n"
+                            "⚡ <b>Popular Offers Live Now:</b>\n"
+                            "• <b>Gemini AI Plus 6 Months — ₹249</b> (No Card Needed, Fresh Gmail)\n"
+                            "• <b>Coursera Premium 12 Months — ₹650</b> (Private Ready Account)\n"
+                            "• <b>edX Premium Org+ 12 Months — ₹450</b> (Private Ready Account)\n\n"
+                            "🛡️ <i>Instant automated delivery via UPI &amp; Crypto!</i>"
+                        )
+                        buttons = []
+                        if p6_id:
+                            buttons.append([InlineKeyboardButton(text="⚡ Buy Gemini Plus 6M (No Card) — ₹249", callback_data=f"paymenu:{p6_id}:1")])
+                        if coursera_id:
+                            buttons.append([InlineKeyboardButton(text="🎓 Buy Coursera 12M — ₹650", callback_data=f"paymenu:{coursera_id}:1")])
+                        buttons.append([
+                            InlineKeyboardButton(text="💬 Talk to Live Support", callback_data="help:home"),
+                            InlineKeyboardButton(text="🛍 View All Plans", callback_data="shop"),
+                        ])
                     kb = InlineKeyboardMarkup(inline_keyboard=buttons)
 
                     try:
@@ -97,25 +120,46 @@ async def meta_lead_recovery_worker(bot: Bot) -> None:
 
                 for lead in leads_24h:
                     name = escape(lead.first_name or "there")
-                    text = (
-                        f"🎁 <b>Special Follow-Up Gift for you, {name}!</b>\n\n"
-                        "Complete your <b>Google Gemini AI</b> order today and receive our exclusive "
-                        "<b>AI Master Prompts & Workflows Bundle</b> (Value ₹1,499) completely free!\n\n"
-                        "🔥 Includes 200+ curated prompts for coding, automated research, and creative workflows.\n\n"
-                        "• <b>Gemini Plus 6 Months (No Card Needed):</b> ₹249\n"
-                        "• <b>Gemini Pro 12 Months (5TB + Antigravity):</b> ₹599\n\n"
-                        "Tap below to claim your plan + bonus pack:"
-                    )
+                    src = (lead.source or "").lower()
+                    is_edu_lead = "coursera" in src or "edx" in src
 
-                    buttons = []
-                    if p12_id:
-                        buttons.append([InlineKeyboardButton(text="🎁 Claim 12M Pro + Bonus (₹599)", callback_data=f"paymenu:{p12_id}:1")])
-                    if p6_id:
-                        buttons.append([InlineKeyboardButton(text="🎁 Claim 6M Plus + Bonus (₹249)", callback_data=f"paymenu:{p6_id}:1")])
-                    buttons.append([
-                        InlineKeyboardButton(text="💬 Ask Support Questions", callback_data="help:home"),
-                        InlineKeyboardButton(text="🏠 Main Menu", callback_data="home"),
-                    ])
+                    if is_edu_lead:
+                        text = (
+                            f"🎁 <b>Special Follow-Up Bonus for you, {name}!</b>\n\n"
+                            "Complete your <b>Coursera Premium 12M (₹650)</b> or <b>edX Org+ 12M (₹450)</b> order today and get:\n"
+                            "✅ Instant dedicated private Email &amp; Password\n"
+                            "✅ Certificates in your own name + 1-Month Warranty\n"
+                            "✅ Free <b>Career &amp; Resume Prompts Guide</b> on delivery!\n\n"
+                            "Tap below to grab your ready account before current stock sells out:"
+                        )
+                        buttons = []
+                        if coursera_id:
+                            buttons.append([InlineKeyboardButton(text="🎓 Claim Coursera 12M — ₹650", callback_data=f"paymenu:{coursera_id}:1")])
+                        if edx_id:
+                            buttons.append([InlineKeyboardButton(text="📘 Claim edX Org+ 12M — ₹450", callback_data=f"paymenu:{edx_id}:1")])
+                        buttons.append([
+                            InlineKeyboardButton(text="🛍 Browse Other Tools", callback_data="shop"),
+                            InlineKeyboardButton(text="💬 Ask Support", callback_data="help:home"),
+                        ])
+                    else:
+                        text = (
+                            f"🎁 <b>Special Follow-Up Gift for you, {name}!</b>\n\n"
+                            "Complete your order today and receive our exclusive "
+                            "<b>AI Master Prompts &amp; Workflows Bundle</b> completely free!\n\n"
+                            "• <b>Gemini AI Plus 6 Months (No Card Needed):</b> ₹249\n"
+                            "• <b>Coursera Premium 12 Months (Private Org+):</b> ₹650\n"
+                            "• <b>edX Premium Org+ 12 Months (Private):</b> ₹450\n\n"
+                            "Tap below to claim your plan + bonus pack:"
+                        )
+                        buttons = []
+                        if p6_id:
+                            buttons.append([InlineKeyboardButton(text="🎁 Claim Gemini 6M Plus (₹249)", callback_data=f"paymenu:{p6_id}:1")])
+                        if coursera_id:
+                            buttons.append([InlineKeyboardButton(text="🎓 Claim Coursera 12M (₹650)", callback_data=f"paymenu:{coursera_id}:1")])
+                        buttons.append([
+                            InlineKeyboardButton(text="💬 Ask Support Questions", callback_data="help:home"),
+                            InlineKeyboardButton(text="🏠 Main Menu", callback_data="home"),
+                        ])
                     kb = InlineKeyboardMarkup(inline_keyboard=buttons)
 
                     try:

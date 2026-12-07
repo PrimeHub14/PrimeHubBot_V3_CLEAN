@@ -13,7 +13,7 @@ from app.db.models import Order, WalletTopUp
 from app.db import repo
 from app.services.nowpayments import verify_ipn
 from app.services.delivery import deliver_order
-from app.services.landing_page import render_gemini_bridge_html
+from app.services.landing_page import render_gemini_bridge_html, render_coursera_bridge_html
 
 PAID_STATUSES = {"finished", "confirmed", "sending"}
 FAILED_STATUSES = {"failed", "expired", "refunded"}
@@ -251,13 +251,59 @@ def create_app(bot: Bot) -> web.Application:
                 )
         return web.Response(status=404, text="Hero image not found")
 
+    async def coursera_landing_handler(request: web.Request) -> web.Response:
+        if not cached_bot_username[0]:
+            try:
+                me = await bot.get_me()
+                if me and me.username:
+                    cached_bot_username[0] = me.username
+            except Exception:
+                pass
+
+        utm_source = request.query.get("utm_source", "meta")
+        utm_campaign = request.query.get("utm_campaign", "coursera")
+        pixel_id = request.query.get("pixel_id", "") or settings.META_PIXEL_ID
+
+        html_content = render_coursera_bridge_html(
+            bot_username=cached_bot_username[0],
+            utm_source=utm_source,
+            utm_campaign=utm_campaign,
+            pixel_id=pixel_id,
+        )
+        return web.Response(
+            text=html_content,
+            content_type="text/html",
+            charset="utf-8",
+            headers={"Cache-Control": "no-cache, no-store, must-revalidate"},
+        )
+
+    async def coursera_banner_handler(request: web.Request) -> web.Response:
+        import os
+        static_dir = os.path.join(os.path.dirname(__file__), "static")
+        image_path = os.path.join(static_dir, "coursera_banner.jpg")
+        if os.path.exists(image_path):
+            with open(image_path, "rb") as f:
+                return web.Response(
+                    body=f.read(),
+                    content_type="image/jpeg",
+                    headers={"Cache-Control": "no-cache, no-store, must-revalidate"},
+                )
+        return web.Response(status=404, text="Coursera banner not found")
+
     async def root_handler(request: web.Request) -> web.Response:
         if request.method == "POST":
             return await phonepe_webhook(request)
-        if any(k in request.query for k in ("utm_source", "utm_campaign", "gemini", "start")):
+        if "gemini" in request.query or "gemini" in str(request.query.get("utm_campaign", "")).lower():
             return await gemini_landing_handler(request)
-        return web.Response(text="PrimeHub Premium Store is running. Visit /gemini for Meta ad landing page.")
+        if any(k in request.query for k in ("utm_source", "utm_campaign", "coursera", "edx", "start")):
+            return await coursera_landing_handler(request)
+        return web.Response(text="PrimeHub Premium Store is running. Visit /coursera for Meta ad landing page.")
 
+    app.router.add_get("/coursera-banner.jpg", coursera_banner_handler)
+    app.router.add_get("/static/coursera_banner.jpg", coursera_banner_handler)
+    app.router.add_get("/coursera", coursera_landing_handler)
+    app.router.add_get("/edx", coursera_landing_handler)
+    app.router.add_get("/promo/coursera", coursera_landing_handler)
     app.router.add_get("/gemini-banner.jpg", hero_image_handler)
     app.router.add_get("/gemini-poster.jpg", hero_image_handler)
     app.router.add_get("/gemini-hero.jpg", hero_image_handler)
